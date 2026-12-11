@@ -1,0 +1,368 @@
+/* Project Studio Stepper & Figma-Style Visual Canvas */
+.studio-steps-nav {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.step-pill {
+  padding: 6px 12px;
+  border-radius: 99px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--muted);
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.step-pill.active {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: #fff;
+}
+
+.studio-step { display: none; }
+.studio-step.active { display: block; }
+
+.studio-footer-bar {
+  margin-top: 18px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.entry-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 10px;
+}
+
+.choice-card {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  padding: 12px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  cursor: pointer;
+}
+
+.choice-card.selected {
+  border-color: var(--primary);
+  background: color-mix(in srgb, var(--primary) 8%, var(--bg));
+}
+
+.choice-card p {
+  margin: 4px 0 0;
+  font-size: 12px;
+  font-weight: 400;
+}
+
+/* Figma-style 3-Pane Workbench */
+.figma-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+  padding: 10px 14px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+
+.figma-toolbar-right { display: flex; gap: 6px; }
+.btn.active-vp {
+  border-color: var(--primary);
+  color: var(--primary);
+}
+
+.figma-workbench {
+  display: grid;
+  grid-template-columns: 220px 1fr 290px;
+  gap: 12px;
+  min-height: 540px;
+  max-height: 68vh;
+}
+
+.figma-palette,
+.figma-inspector {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 12px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.figma-pane-title {
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+  margin-bottom: 4px;
+}
+
+.palette-btn {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  text-align: left;
+  padding: 9px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--text);
+  font: inherit;
+  cursor: pointer;
+  transition: border-color 120ms ease, background 120ms ease;
+}
+
+.palette-btn:hover {
+  border-color: var(--primary);
+  background: var(--surface-alt);
+}
+
+.palette-btn strong { font-size: 12.5px; }
+.palette-btn span { font-size: 11px; color: var(--muted); }
+
+.figma-canvas-wrap {
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 14px;
+  overflow-y: auto;
+  display: flex;
+  justify-content: center;
+}
+
+.figma-canvas {
+  width: 100%;
+  background: #ffffff;
+  color: #0f172a;
+  border-radius: 8px;
+  border: 1px solid #cbd5e1;
+  overflow: hidden;
+  align-self: flex-start;
+  transition: max-width 180ms ease;
+}
+
+.figma-canvas.mobile-vp {
+  max-width: 390px;
+}
+
+.canvas-block {
+  position: relative;
+  border: 2px solid transparent;
+  cursor: pointer;
+  transition: border-color 120ms ease;
+}
+
+.canvas-block:hover {
+  border-color: rgba(37, 99, 235, 0.45);
+}
+
+.canvas-block.selected {
+  border-color: #2563eb;
+}
+
+.canvas-block.hidden-block {
+  opacity: 0.45;
+}
+
+.canvas-block-bar {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  z-index: 5;
+  display: flex;
+  gap: 4px;
+  background: rgba(15, 23, 42, 0.88);
+  color: #fff;
+  padding: 4px 6px;
+  border-radius: 6px;
+  font-size: 11px;
+  align-items: center;
+}
+
+.canvas-block-bar button {
+  background: rgba(255, 255, 255, 0.14);
+  border: none;
+  color: #fff;
+  border-radius: 4px;
+  padding: 2px 6px;
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.canvas-block-bar button:hover { background: #2563eb; }
+
+/* Live Rendered Preview Blocks Inside Canvas */
+.pv-hero-full {
+  position: relative;
+  min-height: 230px;
+  padding: 48px 28px;
+  background-size: cover;
+  background-position: center;
+  background-color: #0f172a;
+  color: #fff;
+}
+
+.pv-hero-overlay {
+  position: absolute;
+  inset: 0;
+}
+
+.pv-hero-inner {
+  position: relative;
+  z-index: 1;
+}
+
+.pv-hero-inner h2 { margin: 0; font-size: 24px; font-weight: 700; }
+.pv-hero-inner p { margin: 8px 0 0; font-size: 13px; opacity: 0.9; max-width: 520px; }
+.pv-cta-btn {
+  display: inline-block;
+  margin-top: 14px;
+  padding: 7px 14px;
+  border-radius: 6px;
+  background: #2563eb;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.pv-section { padding: 26px 22px; }
+.pv-section h3 { margin: 0; font-size: 17px; font-weight: 700; color: #0f172a; }
+.pv-section .pv-sub { margin: 4px 0 0; font-size: 12px; color: #64748b; }
+
+.pv-grid {
+  display: grid;
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.pv-card {
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  overflow: hidden;
+  background: #fff;
+}
+
+.pv-card img {
+  width: 100%;
+  height: 92px;
+  object-fit: cover;
+  display: block;
+}
+
+.pv-card-body { padding: 10px; }
+.pv-card-body h4 { margin: 4px 0 2px; font-size: 13px; font-weight: 600; color: #0f172a; }
+.pv-card-body p { margin: 0; font-size: 11px; color: #64748b; }
+.pv-tag {
+  display: inline-block;
+  font-size: 10px;
+  padding: 1px 6px;
+  border-radius: 99px;
+  background: #eff6ff;
+  color: #1d4ed8;
+  font-weight: 600;
+}
+
+/* Inspector Photo Presets & Card Editor */
+.preset-photos {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 5px;
+}
+
+.preset-photo-btn {
+  padding: 0;
+  border: 2px solid transparent;
+  border-radius: 6px;
+  overflow: hidden;
+  cursor: pointer;
+  height: 42px;
+  background: var(--surface-alt);
+}
+
+.preset-photo-btn img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.preset-photo-btn:hover { border-color: var(--primary); }
+
+.inspector-card-item {
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 8px;
+  background: var(--bg);
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.inspector-card-item input {
+  padding: 5px 7px;
+  font-size: 12px;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+}
+
+/* Admin Wireframe Preview */
+.admin-preview-shell {
+  display: grid;
+  grid-template-columns: 160px 1fr;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  overflow: hidden;
+  min-height: 360px;
+  background: var(--bg);
+}
+
+.admin-pv-sidebar {
+  background: var(--surface);
+  border-right: 1px solid var(--border);
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 12px;
+}
+
+.admin-pv-link {
+  padding: 6px 8px;
+  border-radius: 6px;
+  background: var(--surface-alt);
+  font-weight: 500;
+}
+
+.admin-pv-main {
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.admin-pv-kpis {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(95px, 1fr));
+  gap: 8px;
+}
+
+.admin-pv-kpi {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 10px;
+  font-size: 11px;
+}
+
+.admin-pv-kpi strong { display: block; font-size: 16px; margin-top: 2px; }

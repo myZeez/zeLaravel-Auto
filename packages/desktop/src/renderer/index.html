@@ -25,12 +25,16 @@
         <div class="workspace-path" id="active-project-path">Open or create a Laravel 12 folder</div>
         <div class="workspace-actions">
           <button type="button" class="btn btn-sm btn-outline" id="btn-pick-project">Open Folder</button>
-          <button type="button" class="btn btn-sm btn-primary" id="btn-open-create-dialog">New</button>
+          <button type="button" class="btn btn-sm btn-primary" id="btn-open-studio-new">New Studio</button>
         </div>
       </div>
 
       <nav class="nav-list" role="tablist" aria-orientation="vertical">
-        <button type="button" class="nav-item active" data-view="workspace" role="tab" aria-selected="true">
+        <button type="button" class="nav-item active" data-view="studio" role="tab" aria-selected="true">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.375 2.625a1 1 0 0 1 3 3l-9.013 9.014a2 2 0 0 1-.853.505l-2.873.84a.5.5 0 0 1-.62-.62l.84-2.873a2 2 0 0 1 .506-.852z"/></svg>
+          <span>Project Studio</span>
+        </button>
+        <button type="button" class="nav-item" data-view="workspace" role="tab" aria-selected="false">
           <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
           <span>Workspace</span>
         </button>
@@ -76,25 +80,354 @@
         <button type="button" class="status-close" id="btn-close-banner" aria-label="Dismiss notification">&times;</button>
       </div>
 
+      <!-- VIEW: Project Studio (Full-Stack Setup + Visual Figma-Style Builder) -->
+      <section class="view active" id="view-studio">
+        <header class="view-header">
+          <div>
+            <h1>Full-Stack Project Studio</h1>
+            <p class="muted">Configure database, auth, entry page, Landing Page visual canvas, Admin Dashboard CMS, and CRUDs in one flow.</p>
+          </div>
+          <div class="studio-steps-nav" id="studio-stepper">
+            <button type="button" class="step-pill active" data-step="1">1. Project &amp; DB</button>
+            <button type="button" class="step-pill" data-step="2">2. Landing Canvas</button>
+            <button type="button" class="step-pill" data-step="3">3. Admin &amp; CRUD</button>
+            <button type="button" class="step-pill" data-step="4">4. Build &amp; Launch</button>
+          </div>
+        </header>
+
+        <!-- Studio Step 1: Project, Database, Entry Route & Auth -->
+        <div class="studio-step active" id="studio-step-1">
+          <div class="two-col">
+            <div class="panel">
+              <div class="panel-header"><h2>Project &amp; Entry Route</h2></div>
+              <div class="form-stack">
+                <div class="field-row">
+                  <label class="field">
+                    <span>Project Folder Name</span>
+                    <input type="text" id="st-project-name" value="my-laravel-portal" placeholder="company-portal" />
+                  </label>
+                  <label class="field">
+                    <span>Application / Brand Title</span>
+                    <input type="text" id="st-site-title" value="My Laravel Portal" placeholder="Acme Corp" />
+                  </label>
+                </div>
+
+                <div class="field">
+                  <span>Destination Parent Folder</span>
+                  <div class="input-with-btn">
+                    <input type="text" id="st-parent-dir" placeholder="Select folder where project will be created..." readonly />
+                    <button type="button" class="btn btn-outline" id="btn-st-pick-parent">Browse</button>
+                  </div>
+                </div>
+
+                <div class="field">
+                  <span>First Page When Opening <code>http://127.0.0.1:8000/</code> (Replaces Laravel Welcome)</span>
+                  <div class="entry-cards" id="st-entry-group">
+                    <label class="choice-card selected">
+                      <input type="radio" name="st-entry" value="landing" checked />
+                      <div>
+                        <strong>Landing Page (<code>/</code>)</strong>
+                        <p class="muted">Opens directly to your custom Landing Page, with Login &amp; Admin Dashboard at <code>/login</code> and <code>/admin</code>.</p>
+                      </div>
+                    </label>
+                    <label class="choice-card">
+                      <input type="radio" name="st-entry" value="login" />
+                      <div>
+                        <strong>Login Screen (<code>/</code> &rarr; <code>/login</code>)</strong>
+                        <p class="muted">Best for internal apps. Immediately asks users to sign in, then opens Admin Dashboard.</p>
+                      </div>
+                    </label>
+                  </div>
+                </div>
+
+                <div class="field-row">
+                  <label class="field">
+                    <span>Design Theme</span>
+                    <select id="st-theme">
+                      <option value="blue">Blue (Default)</option>
+                      <option value="emerald">Emerald</option>
+                      <option value="violet">Violet</option>
+                      <option value="slate">Slate</option>
+                      <option value="rose">Rose</option>
+                      <option value="amber">Amber</option>
+                    </select>
+                  </label>
+                  <label class="field">
+                    <span>Laravel Install Mode</span>
+                    <select id="st-install-mode">
+                      <option value="composer">Full Laravel 12 (Composer create-project)</option>
+                      <option value="scaffold">Instant Offline Scaffold (no Composer download)</option>
+                    </select>
+                  </label>
+                </div>
+              </div>
+            </div>
+
+            <div class="panel">
+              <div class="panel-header"><h2>Database &amp; Authentication</h2></div>
+              <div class="form-stack">
+                <div class="field-row">
+                  <label class="field">
+                    <span>Database Driver</span>
+                    <select id="st-db-driver">
+                      <option value="mysql">MySQL</option>
+                      <option value="sqlite">SQLite (Zero Config)</option>
+                      <option value="pgsql">PostgreSQL</option>
+                    </select>
+                  </label>
+                  <label class="field">
+                    <span>Database Name</span>
+                    <input type="text" id="st-db-name" value="my_laravel_portal" placeholder="app_database" />
+                  </label>
+                </div>
+
+                <div class="field-row" id="st-db-conn-row">
+                  <label class="field">
+                    <span>DB Host</span>
+                    <input type="text" id="st-db-host" value="127.0.0.1" />
+                  </label>
+                  <label class="field">
+                    <span>DB Port</span>
+                    <input type="text" id="st-db-port" value="3306" />
+                  </label>
+                  <label class="field">
+                    <span>DB Username</span>
+                    <input type="text" id="st-db-user" value="root" />
+                  </label>
+                  <label class="field">
+                    <span>DB Password</span>
+                    <input type="text" id="st-db-pass" value="" placeholder="(empty)" />
+                  </label>
+                </div>
+
+                <div class="checkbox-grid">
+                  <label class="inline-check"><input type="checkbox" id="st-db-create" checked /> Create DB if not exists</label>
+                  <label class="inline-check"><input type="checkbox" id="st-db-migrate" checked /> Auto-run <code>migrate --seed</code></label>
+                </div>
+
+                <div class="panel-divider"></div>
+                <div class="panel-header" style="margin-bottom: 6px;"><h2>Default Admin Account &amp; Auth</h2></div>
+                <div class="checkbox-grid">
+                  <label class="inline-check"><input type="checkbox" id="st-auth-enabled" checked /> Generate Login / Logout Auth</label>
+                  <label class="inline-check"><input type="checkbox" id="st-auth-register" checked /> Allow Public Registration</label>
+                </div>
+
+                <div class="field-row">
+                  <label class="field">
+                    <span>Admin Name</span>
+                    <input type="text" id="st-admin-name" value="Administrator" />
+                  </label>
+                  <label class="field">
+                    <span>Admin Email</span>
+                    <input type="text" id="st-admin-email" value="admin@example.com" />
+                  </label>
+                  <label class="field">
+                    <span>Admin Password</span>
+                    <input type="text" id="st-admin-pass" value="password" />
+                  </label>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="studio-footer-bar">
+            <span class="muted">Next: Visually design your Landing Page blocks (Hero full image, Picture cards, Stats, CTA).</span>
+            <button type="button" class="btn btn-primary" data-goto-step="2">Next: Landing Page Canvas &rarr;</button>
+          </div>
+        </div>
+
+        <!-- Studio Step 2: Figma-Style Landing Page Visual Builder -->
+        <div class="studio-step" id="studio-step-2">
+          <div class="figma-toolbar">
+            <label class="inline-check">
+              <input type="checkbox" id="st-landing-enabled" checked /> Include Public Landing Page
+            </label>
+            <div class="figma-toolbar-right">
+              <button type="button" class="btn btn-sm btn-outline active-vp" id="btn-vp-desktop">Desktop</button>
+              <button type="button" class="btn btn-sm btn-outline" id="btn-vp-mobile">Mobile</button>
+              <button type="button" class="btn btn-sm btn-outline" id="btn-st-reset-blocks">Reset Default Layout</button>
+            </div>
+          </div>
+
+          <div class="figma-workbench">
+            <!-- Left: Block Palette -->
+            <div class="figma-palette">
+              <div class="figma-pane-title">Add Blocks</div>
+              <button type="button" class="palette-btn" data-add-block="hero-full-image">
+                <strong>Hero Full Image</strong>
+                <span>Full-bleed background photo + overlay + CTA</span>
+              </button>
+              <button type="button" class="palette-btn" data-add-block="hero-split">
+                <strong>Hero Split</strong>
+                <span>Text left with showcase image right</span>
+              </button>
+              <button type="button" class="palette-btn" data-add-block="hero-minimal">
+                <strong>Hero Minimal</strong>
+                <span>Clean centered headline &amp; action</span>
+              </button>
+              <button type="button" class="palette-btn" data-add-block="picture-cards">
+                <strong>Picture Cards Grid</strong>
+                <span>Image cards with tags &amp; descriptions</span>
+              </button>
+              <button type="button" class="palette-btn" data-add-block="feature-cards">
+                <strong>Feature / Service Cards</strong>
+                <span>Clean structured info cards</span>
+              </button>
+              <button type="button" class="palette-btn" data-add-block="stats-strip">
+                <strong>Statistics Strip</strong>
+                <span>Dark KPI counter banner</span>
+              </button>
+              <button type="button" class="palette-btn" data-add-block="gallery">
+                <strong>Image Gallery</strong>
+                <span>Visual photo showcase grid</span>
+              </button>
+              <button type="button" class="palette-btn" data-add-block="latest-news">
+                <strong>Latest News (Dynamic)</strong>
+                <span>Pulls live articles from DB</span>
+              </button>
+              <button type="button" class="palette-btn" data-add-block="cta-banner">
+                <strong>CTA / Contact Banner</strong>
+                <span>Call-to-action closing block</span>
+              </button>
+            </div>
+
+            <!-- Center: Live Visual Canvas -->
+            <div class="figma-canvas-wrap">
+              <div class="figma-canvas" id="figma-canvas"></div>
+            </div>
+
+            <!-- Right: Properties Inspector -->
+            <div class="figma-inspector" id="figma-inspector">
+              <div class="figma-pane-title">Inspector</div>
+              <p class="muted" style="font-size:12.5px;">Click any block on the canvas to edit its title, image, overlay, columns, or cards.</p>
+            </div>
+          </div>
+
+          <div class="studio-footer-bar">
+            <button type="button" class="btn btn-outline" data-goto-step="1">&larr; Back: Project &amp; DB</button>
+            <button type="button" class="btn btn-primary" data-goto-step="3">Next: Admin Dashboard &amp; CRUD &rarr;</button>
+          </div>
+        </div>
+
+        <!-- Studio Step 3: Admin Dashboard Composer & Initial CRUDs -->
+        <div class="studio-step" id="studio-step-3">
+          <div class="two-col">
+            <div class="panel">
+              <div class="panel-header">
+                <h2>Admin Dashboard Controls</h2>
+                <label class="inline-check"><input type="checkbox" id="st-admin-enabled" checked /> Enable Admin</label>
+              </div>
+              <div class="form-stack">
+                <div class="field">
+                  <span>What Can Admin Manage?</span>
+                  <div class="stack-list">
+                    <label class="stack-item clickable">
+                      <div>
+                        <strong>Landing Page Content CMS (<code>/admin/landing</code>)</strong>
+                        <div class="muted" style="font-size:12px;">Edit hero photos, card titles, visibility, and order live from Admin DB!</div>
+                      </div>
+                      <input type="checkbox" id="st-admin-landing" checked />
+                    </label>
+                    <label class="stack-item clickable">
+                      <div>
+                        <strong>User Management (<code>/admin/users</code>)</strong>
+                        <div class="muted" style="font-size:12px;">List, create, and delete application users.</div>
+                      </div>
+                      <input type="checkbox" id="st-admin-users" checked />
+                    </label>
+                    <label class="stack-item clickable">
+                      <div>
+                        <strong>Articles / News Manager (<code>/admin/articles</code>)</strong>
+                        <div class="muted" style="font-size:12px;">Publish news articles displayed in the Latest News section.</div>
+                      </div>
+                      <input type="checkbox" id="st-admin-articles" />
+                    </label>
+                  </div>
+                </div>
+
+                <div class="field">
+                  <span>Dashboard Overview Widgets</span>
+                  <div class="checkbox-grid" id="st-admin-widgets">
+                    <label class="inline-check"><input type="checkbox" value="kpi-stats" checked /> KPI Stat Cards</label>
+                    <label class="inline-check"><input type="checkbox" value="quick-actions" checked /> Quick Actions Card</label>
+                    <label class="inline-check"><input type="checkbox" value="recent-users" checked /> Recent Users Table</label>
+                  </div>
+                </div>
+
+                <div class="panel-divider"></div>
+                <div class="panel-header" style="margin-bottom:8px;">
+                  <h2>Initial CRUD Modules (Optional)</h2>
+                  <button type="button" class="btn btn-sm btn-outline" id="btn-st-add-crud">+ Add CRUD</button>
+                </div>
+                <p class="muted" style="font-size:12.5px; margin:0;">Add custom CRUD resources (e.g. Product, Service, Order). Each generates Model, Migration, Controller, Views, Routes, and Admin Sidebar link automatically.</p>
+                <div id="st-crud-list" class="stack-list"></div>
+              </div>
+            </div>
+
+            <!-- Live Admin Dashboard Wireframe Preview -->
+            <div class="panel">
+              <div class="panel-header"><h2>Live Admin Dashboard Preview</h2></div>
+              <div class="admin-preview-shell" id="st-admin-preview"></div>
+            </div>
+          </div>
+
+          <div class="studio-footer-bar">
+            <button type="button" class="btn btn-outline" data-goto-step="2">&larr; Back: Landing Canvas</button>
+            <button type="button" class="btn btn-primary" data-goto-step="4">Next: Review &amp; Build &rarr;</button>
+          </div>
+        </div>
+
+        <!-- Studio Step 4: Review, Build & Launch -->
+        <div class="studio-step" id="studio-step-4">
+          <div class="two-col">
+            <div class="panel">
+              <div class="panel-header"><h2>Blueprint Summary</h2></div>
+              <div id="st-summary" class="form-stack"></div>
+              <div class="form-actions" style="margin-top: 16px;">
+                <button type="button" class="btn btn-outline" data-goto-step="3">&larr; Edit Setup</button>
+                <button type="button" class="btn btn-primary" id="btn-st-build">Build Full Project Now</button>
+              </div>
+            </div>
+
+            <div class="panel">
+              <div class="panel-header"><h2>Build Progress &amp; Launch</h2></div>
+              <pre class="code-output" id="st-build-log">Ready to build. Click "Build Full Project Now" to generate your Laravel application, database config, auth, Landing CMS, Admin Dashboard, and migrations.</pre>
+
+              <div id="st-launch-card" class="callout hidden" style="margin-top: 14px; border-color: var(--success);">
+                <div>
+                  <strong>Project Ready!</strong>
+                  <p class="muted" id="st-launch-info"></p>
+                </div>
+                <div class="header-actions">
+                  <button type="button" class="btn btn-outline" id="btn-st-open-folder">Open Folder</button>
+                  <button type="button" class="btn btn-primary" id="btn-st-launch-server">Start Server &amp; Open Browser</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
       <!-- VIEW: Workspace -->
-      <section class="view active" id="view-workspace">
+      <section class="view" id="view-workspace">
         <header class="view-header">
           <div>
             <h1>Workspace</h1>
-            <p class="muted">Manage your Laravel project, initialize metadata, and inspect installed assets.</p>
+            <p class="muted">Manage your active Laravel project, run migrations, launch local server, and inspect installed assets.</p>
           </div>
           <div class="header-actions">
-            <button type="button" class="btn btn-outline" id="btn-open-explorer" disabled>Open in Explorer</button>
+            <button type="button" class="btn btn-outline" id="btn-run-migrate" disabled>Run Migrate &amp; Seed</button>
+            <button type="button" class="btn btn-primary" id="btn-toggle-server" disabled>Start Server (8000)</button>
+            <button type="button" class="btn btn-outline" id="btn-open-explorer" disabled>Explorer</button>
             <button type="button" class="btn btn-outline" id="btn-refresh-project" disabled>Refresh</button>
-            <button type="button" class="btn btn-primary" id="btn-workspace-new">New Project</button>
           </div>
         </header>
 
         <div id="workspace-empty" class="empty-card">
           <h2>Open or create a Laravel project to begin</h2>
-          <p class="muted">Select an existing Laravel 12 repository on disk, or scaffold a fresh application with Tailwind CSS 4, Alpine.js, and starter templates.</p>
+          <p class="muted">Use Project Studio to visually build a complete Laravel 12 app, or open an existing Laravel folder.</p>
           <div class="empty-actions">
-            <button type="button" class="btn btn-primary" id="btn-empty-create">Create New Laravel Project</button>
+            <button type="button" class="btn btn-primary" id="btn-empty-create">Open Project Studio</button>
             <button type="button" class="btn btn-outline" id="btn-empty-open">Open Existing Folder</button>
           </div>
         </div>
@@ -349,7 +682,7 @@
         <header class="view-header">
           <div>
             <h1>Declarative Page Builder</h1>
-            <p class="muted">Compose Blade pages from inventory sections with automatic Data Provider and route wiring.</p>
+            <p class="muted">Compose additional Blade pages from inventory sections with automatic Data Provider and route wiring.</p>
           </div>
           <button type="button" class="btn btn-outline" id="btn-refresh-pages">Refresh Pages</button>
         </header>
@@ -360,7 +693,7 @@
             <form id="form-page-create" class="form-stack">
               <label class="field">
                 <span>Page Name</span>
-                <input type="text" id="page-name" placeholder="homepage" required />
+                <input type="text" id="page-name" placeholder="about" required />
               </label>
               <div class="field-row">
                 <label class="field">
@@ -373,7 +706,7 @@
                 </label>
                 <label class="field">
                   <span>Route URI</span>
-                  <input type="text" id="page-route" placeholder="/homepage" />
+                  <input type="text" id="page-route" placeholder="/about" />
                 </label>
               </div>
               <div class="form-actions">
@@ -457,77 +790,6 @@
       </section>
     </main>
   </div>
-
-  <!-- Native Modal Dialog: Create Project -->
-  <dialog id="dialog-create-project" aria-labelledby="dialog-create-title">
-    <div class="dialog-header">
-      <h1 id="dialog-create-title">Create New Laravel Project</h1>
-      <button type="button" class="dialog-close" data-close-dialog aria-label="Close">&times;</button>
-    </div>
-    <form id="form-create-project" class="form-stack">
-      <label class="field">
-        <span>Project Name</span>
-        <input type="text" id="create-name" placeholder="inventory-system" required autofocus />
-      </label>
-
-      <div class="field">
-        <span>Destination Parent Folder</span>
-        <div class="input-with-btn">
-          <input type="text" id="create-parent" placeholder="Select folder..." required readonly />
-          <button type="button" class="btn btn-outline" id="btn-pick-parent">Browse</button>
-        </div>
-      </div>
-
-      <div class="field-row">
-        <label class="field">
-          <span>Database</span>
-          <select id="create-db">
-            <option value="mysql">MySQL</option>
-            <option value="pgsql">PostgreSQL</option>
-            <option value="sqlite">SQLite</option>
-          </select>
-        </label>
-        <label class="field">
-          <span>Starter Template</span>
-          <select id="create-template">
-            <option value="">Clean (None)</option>
-            <option value="admin">Admin Dashboard</option>
-            <option value="government">Government Profile</option>
-            <option value="company-profile">Company Profile</option>
-            <option value="news-portal">News Portal</option>
-            <option value="portfolio">Personal Portfolio</option>
-            <option value="inventory">Inventory System</option>
-          </select>
-        </label>
-      </div>
-
-      <div class="field-row">
-        <label class="field">
-          <span>Theme</span>
-          <select id="create-theme">
-            <option value="blue">Blue (Default)</option>
-            <option value="emerald">Emerald</option>
-            <option value="violet">Violet</option>
-            <option value="slate">Slate</option>
-            <option value="rose">Rose</option>
-            <option value="amber">Amber</option>
-          </select>
-        </label>
-      </div>
-
-      <label class="inline-check">
-        <input type="checkbox" id="create-auth" checked /> Install Authentication module
-      </label>
-      <label class="inline-check">
-        <input type="checkbox" id="create-no-install" /> Instant local scaffold (skip Composer network download)
-      </label>
-
-      <div class="dialog-actions">
-        <button type="button" class="btn btn-outline" data-close-dialog>Cancel</button>
-        <button type="submit" class="btn btn-primary" id="btn-submit-create">Create Project</button>
-      </div>
-    </form>
-  </dialog>
 
   <!-- Native Modal Dialog: Installation Plan / Dry-Run Preview -->
   <dialog id="dialog-install-plan" aria-labelledby="dialog-plan-title">

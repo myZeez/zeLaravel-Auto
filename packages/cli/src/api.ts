@@ -18,5 +18,19 @@ export { ProjectGenerator } from "./engines/generator/project.generator.js";
 export { CrudGenerator, parseFieldsSpec } from "./engines/generator/crud.generator.js";
 export { PageEngine } from "./engines/page/page.engine.js";
 export { ThemeEngine, BUILTIN_THEMES } from "./engines/theme/theme.engine.js";
+export {
+  BlueprintEngine,
+  ProjectBlueprintSchema,
+  LANDING_BLOCK_TYPES,
+  ADMIN_WIDGET_TYPES,
+  defaultLandingBlocks,
+} from "./engines/blueprint/blueprint.engine.js";
+export type {
+  ProjectBlueprint,
+  LandingBlock,
+  LandingBlockType,
+  AdminWidgetType,
+  BlueprintBuildResult,
+} from "./engines/blueprint/blueprint.engine.js";
 export { LaravelAdapterRegistry, Laravel12Adapter } from "./adapters/laravel/laravel.adapter.js";
 export { COLUMN_TYPES, RELATIONSHIP_TYPES, INVENTORY_TYPES } from "./validators/manifest.validator.js";

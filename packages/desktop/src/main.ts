@@ -1,17 +1,22 @@
+import { spawn, type ChildProcess } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { app, BrowserWindow, dialog, ipcMain, Menu, shell } from "electron";
 import {
+  ADMIN_WIDGET_TYPES,
+  BlueprintEngine,
   BUILTIN_THEMES,
   COLUMN_TYPES,
   ConfigManager,
   CrudGenerator,
   DatabaseEngine,
+  defaultLandingBlocks,
   EnvironmentManager,
   InstallationEngine,
   InventoryManager,
   isZeLaravelError,
+  LANDING_BLOCK_TYPES,
   LaravelAdapterRegistry,
   PageEngine,
   parseFieldsSpec,
@@ -21,6 +26,7 @@ import {
   resolveInventoryRoot,
   ThemeEngine,
   ZELERAVEL_VERSION,
+  type ProjectBlueprint,
 } from "zeleravel";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -39,6 +45,7 @@ function createEngines() {
   const projectManager = new ProjectManager();
   const envManager = new EnvironmentManager();
   const installationEngine = new InstallationEngine(inventoryManager);
+  const blueprintEngine = new BlueprintEngine(inventoryManager);
   const projectGenerator = new ProjectGenerator(inventoryManager);
   const crudGenerator = new CrudGenerator();
   const databaseEngine = new DatabaseEngine();
@@ -53,6 +60,7 @@ function createEngines() {
     projectManager,
     envManager,
     installationEngine,
+    blueprintEngine,
     projectGenerator,
     crudGenerator,
     databaseEngine,
@@ -64,6 +72,21 @@ function createEngines() {
 }
 
 let mainWindow: BrowserWindow | null = null;
+let artisanServerProcess: ChildProcess | null = null;
+let artisanServerProject: string | null = null;
+let artisanServerPort = 8000;
+
+function stopArtisanServer(): void {
+  if (artisanServerProcess && !artisanServerProcess.killed) {
+    try {
+      artisanServerProcess.kill();
+    } catch {
+      // Ignore already exited
+    }
+  }
+  artisanServerProcess = null;
+  artisanServerProject = null;
+}
 
 function createWindow(): void {
   const iconPath = path.resolve(__dirname, "../assets/icon.png");
@@ -130,7 +153,71 @@ function registerIpcHandlers(): void {
     columnTypes: [...COLUMN_TYPES],
     relationshipTypes: [...RELATIONSHIP_TYPES],
     builtinThemes: Object.values(BUILTIN_THEMES),
+    landingBlockTypes: [...LANDING_BLOCK_TYPES],
+    adminWidgetTypes: [...ADMIN_WIDGET_TYPES],
+    defaultLandingBlocks: defaultLandingBlocks("My Application"),
   }));
+
+  wrapIpc("blueprint:build", async (blueprint: ProjectBlueprint) => {
+    return engines.blueprintEngine.build(blueprint, (step) => {
+      mainWindow?.webContents.send("blueprint:progress", step);
+    });
+  });
+
+  wrapIpc("project:runMigrate", async (projectRoot: string) => {
+    const detected = engines.projectManager.requireLaravelProject(projectRoot);
+    return new Promise((resolve, reject) => {
+      const child = spawn("php", ["artisan", "migrate", "--force", "--seed"], {
+        cwd: detected.root,
+      });
+      let out = "";
+      let err = "";
+      child.stdout.on("data", (d) => (out += String(d)));
+      child.stderr.on("data", (d) => (err += String(d)));
+      child.on("error", (e) => reject(e));
+      child.on("close", (code) => {
+        if (code === 0) {
+          resolve({ output: out.trim() || "Migrations and seeders completed." });
+        } else {
+          reject(new Error((err || out || `php artisan migrate exited with code ${code}`).trim()));
+        }
+      });
+    });
+  });
+
+  wrapIpc("server:status", () => ({
+    running: Boolean(artisanServerProcess && !artisanServerProcess.killed),
+    projectRoot: artisanServerProject,
+    url: `http://127.0.0.1:${artisanServerPort}`,
+  }));
+
+  wrapIpc("server:start", async (projectRoot: string, port: number = 8000) => {
+    const detected = engines.projectManager.requireLaravelProject(projectRoot);
+    stopArtisanServer();
+    artisanServerPort = port;
+    artisanServerProject = detected.root;
+
+    artisanServerProcess = spawn(
+      "php",
+      ["artisan", "serve", "--host=127.0.0.1", `--port=${port}`],
+      { cwd: detected.root, stdio: "pipe" }
+    );
+
+    artisanServerProcess.on("exit", () => {
+      artisanServerProcess = null;
+      artisanServerProject = null;
+    });
+
+    await new Promise((r) => setTimeout(r, 1200));
+    const url = `http://127.0.0.1:${port}`;
+    await shell.openExternal(url);
+    return { running: true, url, projectRoot: detected.root };
+  });
+
+  wrapIpc("server:stop", () => {
+    stopArtisanServer();
+    return { running: false };
+  });
 
   wrapIpc("dialog:pickFolder", async (title?: string) => {
     const res = await dialog.showOpenDialog({
@@ -555,7 +642,12 @@ app.whenReady().then(() => {
 });
 
 app.on("window-all-closed", () => {
+  stopArtisanServer();
   if (process.platform !== "darwin") {
     app.quit();
   }
+});
+
+app.on("before-quit", () => {
+  stopArtisanServer();
 });

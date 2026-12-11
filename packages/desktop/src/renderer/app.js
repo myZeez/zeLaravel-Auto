@@ -1,3 +1,5 @@
+import { initProjectStudio } from "./studio.js";
+
 const api = window.zeDesktop;
 
 const state = {
@@ -103,6 +105,8 @@ function renderWorkspace() {
 
   $("btn-open-explorer").disabled = !hasProject;
   $("btn-refresh-project").disabled = !hasProject;
+  $("btn-run-migrate").disabled = !hasProject;
+  $("btn-toggle-server").disabled = !hasProject;
   $("workspace-empty").classList.toggle("hidden", hasProject);
   $("workspace-dashboard").classList.toggle("hidden", !hasProject);
 
@@ -657,42 +661,69 @@ async function bootstrap() {
   $("btn-pick-project").addEventListener("click", pickExistingProject);
   $("btn-empty-open").addEventListener("click", pickExistingProject);
 
-  // Create Project Dialog triggers
-  const openCreateDialog = () => $("dialog-create-project").showModal();
-  $("btn-open-create-dialog").addEventListener("click", openCreateDialog);
-  $("btn-workspace-new").addEventListener("click", openCreateDialog);
-  $("btn-empty-create").addEventListener("click", openCreateDialog);
-
-  $("btn-pick-parent").addEventListener("click", async () => {
-    const folder = unwrap(await api.pickFolder("Select Destination Parent Folder"));
-    if (folder) $("create-parent").value = folder;
+  // Project Studio (Full-Stack Setup + Visual Builder)
+  const studioApi = initProjectStudio({
+    api,
+    unwrap,
+    showBanner,
+    logActivity,
+    escapeHtml,
+    onProjectBuilt: async (projectPath) => {
+      await loadProject(projectPath);
+    },
   });
 
-  $("form-create-project").addEventListener("submit", async (e) => {
-    e.preventDefault();
-    const btn = $("btn-submit-create");
-    btn.disabled = true;
-    btn.textContent = "Creating...";
+  // Open Studio buttons
+  const openStudio = () => {
+    switchView("studio");
+    studioApi.setStep(1);
+  };
+  $("btn-open-studio-new").addEventListener("click", openStudio);
+  $("btn-empty-create").addEventListener("click", openStudio);
+
+  // Server start/stop & manual migrate in Workspace
+  const updateServerButton = async () => {
     try {
-      const res = unwrap(
-        await api.createProject({
-          projectName: $("create-name").value.trim(),
-          parentDir: $("create-parent").value.trim(),
-          database: $("create-db").value,
-          template: $("create-template").value,
-          theme: $("create-theme").value,
-          installAuth: $("create-auth").checked,
-          noInstall: $("create-no-install").checked,
-        })
-      );
-      $("dialog-create-project").close("created");
-      showBanner(`Project "${res.projectName}" created at ${res.projectPath}`, "success");
-      await loadProject(res.projectPath);
+      const status = unwrap(await api.serverStatus());
+      const btn = $("btn-toggle-server");
+      btn.textContent = status.running ? "Stop Server (8000)" : "Start Server (8000)";
+      btn.dataset.running = status.running ? "1" : "0";
+    } catch {
+      // ignore
+    }
+  };
+
+  $("btn-toggle-server").addEventListener("click", async () => {
+    if (!requireProject()) return;
+    const isRunning = $("btn-toggle-server").dataset.running === "1";
+    try {
+      if (isRunning) {
+        unwrap(await api.stopServer());
+        showBanner("Stopped Laravel dev server.", "success");
+      } else {
+        const res = unwrap(await api.startServer(state.projectPath, 8000));
+        showBanner(`Laravel dev server running at ${res.url}`, "success");
+      }
+      await updateServerButton();
+    } catch (err) {
+      showBanner(err.message, "error");
+    }
+  });
+
+  $("btn-run-migrate").addEventListener("click", async () => {
+    if (!requireProject()) return;
+    const btn = $("btn-run-migrate");
+    btn.disabled = true;
+    btn.textContent = "Migrating...";
+    try {
+      const res = unwrap(await api.runMigrate(state.projectPath));
+      showBanner(res.output || "Migrations & seeders completed!", "success");
+      await loadProject(state.projectPath);
     } catch (err) {
       showBanner(err.message, "error");
     } finally {
       btn.disabled = false;
-      btn.textContent = "Create Project";
+      btn.textContent = "Run Migrate & Seed";
     }
   });
 

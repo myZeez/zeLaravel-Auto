@@ -9,6 +9,16 @@ contextBridge.exposeInMainWorld("zeDesktop", {
   inspectProject: (dirPath) => ipcRenderer.invoke("project:inspect", dirPath),
   initProject: (dirPath) => ipcRenderer.invoke("project:init", dirPath),
   createProject: (payload) => ipcRenderer.invoke("project:create", payload),
+  buildBlueprint: (blueprint) => ipcRenderer.invoke("blueprint:build", blueprint),
+  onBlueprintProgress: (cb) => {
+    const listener = (_e, step) => cb(step);
+    ipcRenderer.on("blueprint:progress", listener);
+    return () => ipcRenderer.removeListener("blueprint:progress", listener);
+  },
+  runMigrate: (projectRoot) => ipcRenderer.invoke("project:runMigrate", projectRoot),
+  serverStatus: () => ipcRenderer.invoke("server:status"),
+  startServer: (projectRoot, port) => ipcRenderer.invoke("server:start", projectRoot, port),
+  stopServer: () => ipcRenderer.invoke("server:stop"),
 
   listInventory: (projectRoot) => ipcRenderer.invoke("inventory:list", projectRoot),
   planInstall: (projectRoot, inventoryId) =>

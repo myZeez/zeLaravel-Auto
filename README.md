@@ -189,7 +189,13 @@ Semua command mendukung opsi global berikut:
 
 ## Aplikasi Desktop Windows (`zeLaravel Studio`)
 
-Selain CLI terminal, repository ini juga menyediakan **zeLaravel Studio** (`packages/desktop`) — aplikasi desktop Windows berbasis **Electron** dengan antarmuka visual untuk mengelola project Laravel, browse & install 33 inventory dengan preview *dry-run*, generate CRUD, inspeksi database & relasi, Page Builder, Theme Switcher, serta Doctor diagnostics.
+Selain CLI terminal, repository ini juga menyediakan **zeLaravel Studio** (`packages/desktop`) — aplikasi desktop Windows berbasis **Electron** dengan **Full-Stack Visual Project Studio** (gaya Figma):
+
+- **Setup Awal Lengkap (1 Alur Jadi Semua):** atur nama database, driver (`MySQL`/`SQLite`/`PostgreSQL`), host/port/username/password, pilih halaman utama (`Landing Page /` atau langsung `Login /login` — tidak lagi jatuh ke halaman `welcome` bawaan Laravel), buat akun Admin & Auth otomatis, serta langsung jalankan `php artisan migrate --force --seed`.
+- **Visual Landing Page Canvas (Figma-Style):** tambah, urutkan, duplikasi, dan edit langsung block seperti **Hero Full Image** (dengan pengatur overlay & alignment), **Hero Split**, **Hero Minimal**, **Picture Cards Grid**, **Feature Cards**, **Stats Strip**, **Gallery**, **Latest News**, dan **CTA Banner** dengan preview Desktop & Mobile.
+- **Admin Dashboard & CMS Builder:** pilih widget dashboard dan modul yang dikelola admin (kelola **User**, kelola **Konten Landing Page** langsung dari database `landing_sections` termasuk upload gambar & show/hide section, kelola **Artikel**, serta tambahkan **CRUD Custom** sejak setup awal).
+- **1-Klik Server & Browser Launcher:** jalankan `php artisan serve` langsung dari dalam aplikasi untuk membuka `http://127.0.0.1:8000`.
+- Dilengkapi juga dengan **Inventory Store** (33 item + preview *dry-run*), **CRUD & Generators**, **Database & Relations**, **Page Builder**, **Theme Switcher**, dan **Doctor Diagnostics**.
 
 ### Menjalankan dalam Mode Development
 ```bash
