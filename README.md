@@ -187,22 +187,52 @@ Semua command mendukung opsi global berikut:
 
 ---
 
+## Aplikasi Desktop Windows (`zeLaravel Studio`)
+
+Selain CLI terminal, repository ini juga menyediakan **zeLaravel Studio** (`packages/desktop`) — aplikasi desktop Windows berbasis **Electron** dengan antarmuka visual untuk mengelola project Laravel, browse & install 33 inventory dengan preview *dry-run*, generate CRUD, inspeksi database & relasi, Page Builder, Theme Switcher, serta Doctor diagnostics.
+
+### Menjalankan dalam Mode Development
+```bash
+npm install
+npm run desktop:start
+```
+
+### Build Menjadi File `.exe` Windows (Siap Pakai di Laptop Lain Tanpa Node.js)
+```bash
+# Menghasilkan 1 file portable:
+# packages/desktop/release/zeLaravel-Studio-1.0.0-Windows-Portable.exe
+npm run desktop:win
+
+# Atau sekaligus membuat Windows Installer (NSIS Setup .exe):
+npm run desktop:win:installer
+```
+
+File `zeLaravel-Studio-1.0.0-Windows-Portable.exe` sudah mencakup seluruh engine `zeLaravel` beserta 33 built-in `inventory/` dan `schemas/` — tinggal copy & klik dua kali di laptop Windows mana pun (tanpa perlu install Node.js).
+
+---
+
 ## Struktur Repository
 
 ```text
 zeLaravel-Auto/
 ├── packages/
-│   └── cli/               # Source TypeScript CLI (`ze` & `zeleravel`)
+│   ├── cli/               # Source TypeScript CLI (`ze` & `zeleravel`)
+│   │   ├── src/
+│   │   │   ├── adapters/  # Laravel 12+ framework adapter
+│   │   │   ├── commands/  # Thin CLI command handlers
+│   │   │   ├── core/      # Application, Context, Errors, Events
+│   │   │   ├── engines/   # Dependency, Template, Installation, Database, Page, Theme, Generator
+│   │   │   ├── managers/  # Environment, Project, Inventory, File, Config
+│   │   │   ├── validators/# Zod manifest & security validator
+│   │   │   └── utils/     # Path security, output formatter, string helpers
+│   │   ├── scripts/       # Self-contained asset bundler
+│   │   └── tests/         # Unit, integration, & E2E Vitest suites
+│   └── desktop/           # Windows Desktop GUI App (Electron — zeLaravel Studio)
 │       ├── src/
-│       │   ├── adapters/  # Laravel 12+ framework adapter
-│       │   ├── commands/  # Thin CLI command handlers
-│       │   ├── core/      # Application, Context, Errors, Events
-│       │   ├── engines/   # Dependency, Template, Installation, Database, Page, Theme, Generator
-│       │   ├── managers/  # Environment, Project, Inventory, File, Config
-│       │   ├── validators/# Zod manifest & security validator
-│       │   └── utils/     # Path security, output formatter, string helpers
-│       ├── scripts/       # Self-contained asset bundler
-│       └── tests/         # Unit, integration, & E2E Vitest suites
+│       │   ├── main.ts    # Electron main process & IPC handlers
+│       │   ├── preload.cjs# Secure contextBridge API
+│       │   └── renderer/  # Studio UI (Workspace, Inventory, CRUD, DB, Page, Theme, Doctor)
+│       └── scripts/       # Icon generator (.ico/.png), asset copier, dev launcher
 ├── inventory/             # 33 built-in manifest-driven assets
 ├── schemas/               # JSON Schema v1 definitions
 └── package.json           # NPM workspaces monorepo config

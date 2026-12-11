@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="color-scheme" content="light dark" />
+  <title>zeLaravel Studio</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Sidebar -->
+    <aside class="sidebar" aria-label="Main navigation">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">Z</div>
+        <div>
+          <div class="brand-name">zeLaravel Studio</div>
+          <div class="brand-sub" id="app-version">v1.0.0</div>
+        </div>
+      </div>
+
+      <div class="workspace-card" id="sidebar-workspace">
+        <div class="workspace-label">Active Project</div>
+        <div class="workspace-name" id="active-project-name">No project open</div>
+        <div class="workspace-path" id="active-project-path">Open or create a Laravel 12 folder</div>
+        <div class="workspace-actions">
+          <button type="button" class="btn btn-sm btn-outline" id="btn-pick-project">Open Folder</button>
+          <button type="button" class="btn btn-sm btn-primary" id="btn-open-create-dialog">New</button>
+        </div>
+      </div>
+
+      <nav class="nav-list" role="tablist" aria-orientation="vertical">
+        <button type="button" class="nav-item active" data-view="workspace" role="tab" aria-selected="true">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+          <span>Workspace</span>
+        </button>
+        <button type="button" class="nav-item" data-view="inventory" role="tab" aria-selected="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg>
+          <span>Inventory Store</span>
+          <span class="nav-pill" id="inventory-count-badge">33</span>
+        </button>
+        <button type="button" class="nav-item" data-view="generators" role="tab" aria-selected="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+          <span>CRUD &amp; Generators</span>
+        </button>
+        <button type="button" class="nav-item" data-view="database" role="tab" aria-selected="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14a9 3 0 0 0 18 0V5"/><path d="M3 12a9 3 0 0 0 18 0"/></svg>
+          <span>Database</span>
+        </button>
+        <button type="button" class="nav-item" data-view="pages" role="tab" aria-selected="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18"/><path d="M9 21V9"/></svg>
+          <span>Page Builder</span>
+        </button>
+        <button type="button" class="nav-item" data-view="themes" role="tab" aria-selected="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"/></svg>
+          <span>Design &amp; Themes</span>
+        </button>
+        <button type="button" class="nav-item" data-view="doctor" role="tab" aria-selected="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2"/></svg>
+          <span>Doctor &amp; Logs</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <button type="button" class="btn btn-sm btn-ghost" id="btn-toggle-appearance" title="Switch Light/Dark appearance">
+          Toggle Theme
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-area">
+      <!-- Status banner -->
+      <div id="status-banner" class="status-banner hidden" role="status" aria-live="polite">
+        <span id="status-banner-text"></span>
+        <button type="button" class="status-close" id="btn-close-banner" aria-label="Dismiss notification">&times;</button>
+      </div>
+
+      <!-- VIEW: Workspace -->
+      <section class="view active" id="view-workspace">
+        <header class="view-header">
+          <div>
+            <h1>Workspace</h1>
+            <p class="muted">Manage your Laravel project, initialize metadata, and inspect installed assets.</p>
+          </div>
+          <div class="header-actions">
+            <button type="button" class="btn btn-outline" id="btn-open-explorer" disabled>Open in Explorer</button>
+            <button type="button" class="btn btn-outline" id="btn-refresh-project" disabled>Refresh</button>
+            <button type="button" class="btn btn-primary" id="btn-workspace-new">New Project</button>
+          </div>
+        </header>
+
+        <div id="workspace-empty" class="empty-card">
+          <h2>Open or create a Laravel project to begin</h2>
+          <p class="muted">Select an existing Laravel 12 repository on disk, or scaffold a fresh application with Tailwind CSS 4, Alpine.js, and starter templates.</p>
+          <div class="empty-actions">
+            <button type="button" class="btn btn-primary" id="btn-empty-create">Create New Laravel Project</button>
+            <button type="button" class="btn btn-outline" id="btn-empty-open">Open Existing Folder</button>
+          </div>
+        </div>
+
+        <div id="workspace-dashboard" class="hidden">
+          <div id="init-callout" class="callout hidden">
+            <div>
+              <strong>zeLaravel metadata not initialized</strong>
+              <p class="muted">Create <code>.zeleravel/</code> to track installed modules, file ownership hashes, and page configs.</p>
+            </div>
+            <button type="button" class="btn btn-primary" id="btn-init-project">Initialize .zeleravel/</button>
+          </div>
+
+          <div class="stats-grid">
+            <div class="stat-card">
+              <div class="stat-label">Laravel Framework</div>
+              <div class="stat-value" id="stat-laravel">—</div>
+              <div class="stat-meta" id="stat-php">PHP —</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">Installed Inventories</div>
+              <div class="stat-value" id="stat-installed">0</div>
+              <div class="stat-meta" id="stat-theme">Theme: blue</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">Managed Files</div>
+              <div class="stat-value" id="stat-files">0</div>
+              <div class="stat-meta" id="stat-conflicts">No conflicts</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">Database Driver</div>
+              <div class="stat-value" id="stat-db">mysql</div>
+              <div class="stat-meta" id="stat-frontend">Tailwind 4 + Alpine</div>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-header">
+              <h2 id="installed-table-caption">Installed Inventories</h2>
+            </div>
+            <div tabindex="0" role="region" aria-labelledby="installed-table-caption" class="table-wrapper">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Inventory ID</th>
+                    <th>Type</th>
+                    <th>Version</th>
+                    <th>Installed At</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody id="installed-tbody">
+                  <tr><td colspan="5" class="muted center">No inventories installed yet. Browse Inventory Store to add components or modules.</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW: Inventory Store -->
+      <section class="view" id="view-inventory">
+        <header class="view-header">
+          <div>
+            <h1>Inventory Store</h1>
+            <p class="muted">Browse validated UI components, layouts, sections, backend modules, starter templates, and themes.</p>
+          </div>
+          <div class="search-box">
+            <input type="search" id="inventory-search" placeholder="Search components, modules, templates..." aria-label="Search inventory" />
+          </div>
+        </header>
+
+        <div class="filter-bar" id="inventory-filters">
+          <button type="button" class="chip active" data-type="all">All</button>
+          <button type="button" class="chip" data-type="component">Components</button>
+          <button type="button" class="chip" data-type="layout">Layouts</button>
+          <button type="button" class="chip" data-type="section">Sections</button>
+          <button type="button" class="chip" data-type="module">Modules</button>
+          <button type="button" class="chip" data-type="template">Templates</button>
+          <button type="button" class="chip" data-type="theme">Themes</button>
+        </div>
+
+        <div class="inventory-grid" id="inventory-grid"></div>
+      </section>
+
+      <!-- VIEW: CRUD & Generators -->
+      <section class="view" id="view-generators">
+        <header class="view-header">
+          <div>
+            <h1>CRUD &amp; Code Generators</h1>
+            <p class="muted">Generate complete Laravel Models, Migrations, FormRequests, Controllers, Blade Views, and Modular Routes.</p>
+          </div>
+        </header>
+
+        <div class="two-col">
+          <div class="panel">
+            <div class="panel-header"><h2>CRUD Resource Generator</h2></div>
+            <form id="form-crud" class="form-stack">
+              <div class="field-row">
+                <label class="field">
+                  <span>Resource Name (PascalCase)</span>
+                  <input type="text" id="crud-name" placeholder="Product" required />
+                </label>
+                <label class="field">
+                  <span>Mode</span>
+                  <select id="crud-api">
+                    <option value="web">Web (Blade Views + Controller)</option>
+                    <option value="api">API (JSON Controller)</option>
+                  </select>
+                </label>
+              </div>
+
+              <div class="field">
+                <div class="field-label-row">
+                  <span>Columns / Fields</span>
+                  <button type="button" class="btn btn-sm btn-outline" id="btn-add-crud-field">+ Add Field</button>
+                </div>
+                <div id="crud-fields-list" class="dynamic-fields"></div>
+              </div>
+
+              <div class="checkbox-grid">
+                <label><input type="checkbox" id="crud-gen-model" checked /> Model</label>
+                <label><input type="checkbox" id="crud-gen-migration" checked /> Migration</label>
+                <label><input type="checkbox" id="crud-gen-controller" checked /> Controller &amp; Request</label>
+                <label><input type="checkbox" id="crud-gen-views" checked /> Blade Views</label>
+                <label><input type="checkbox" id="crud-gen-routes" checked /> Modular Routes</label>
+                <label><input type="checkbox" id="crud-force" /> Backup &amp; Overwrite if exists</label>
+              </div>
+
+              <div class="form-actions">
+                <button type="button" class="btn btn-outline" id="btn-crud-dryrun">Preview (Dry Run)</button>
+                <button type="submit" class="btn btn-primary">Generate CRUD</button>
+              </div>
+            </form>
+          </div>
+
+          <div class="panel">
+            <div class="panel-header"><h2>Blade Component Generator</h2></div>
+            <form id="form-component" class="form-stack">
+              <label class="field">
+                <span>Component Name</span>
+                <input type="text" id="comp-name" placeholder="PricingCard" required />
+              </label>
+              <label class="field">
+                <span>Variants (comma-separated)</span>
+                <input type="text" id="comp-variants" value="default, featured" />
+              </label>
+              <div class="form-actions">
+                <button type="submit" class="btn btn-primary">Generate Blade Component</button>
+              </div>
+            </form>
+
+            <div class="panel-divider"></div>
+            <div class="panel-header"><h2>Last Generator Output</h2></div>
+            <pre class="code-output" id="generator-output">No generator run yet.</pre>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW: Database -->
+      <section class="view" id="view-database">
+        <header class="view-header">
+          <div>
+            <h1>Database &amp; Relationships</h1>
+            <p class="muted">Inspect project migrations &amp; Eloquent models, generate new table migrations, or inject relationships safely.</p>
+          </div>
+          <button type="button" class="btn btn-outline" id="btn-refresh-db">Refresh Schema</button>
+        </header>
+
+        <div class="two-col">
+          <div class="panel">
+            <div class="panel-header"><h2>Create Table Migration</h2></div>
+            <form id="form-db-table" class="form-stack">
+              <label class="field">
+                <span>Table Name (snake_case)</span>
+                <input type="text" id="db-table-name" placeholder="invoices" required />
+              </label>
+              <label class="field">
+                <span>Columns (name:type[:nullable], ...)</span>
+                <input type="text" id="db-table-columns" value="code:string,total:decimal,notes:text:nullable" required />
+              </label>
+              <label class="inline-check">
+                <input type="checkbox" id="db-table-softdeletes" /> Include <code>softDeletes()</code>
+              </label>
+              <div class="form-actions">
+                <button type="submit" class="btn btn-primary">Generate Migration</button>
+              </div>
+            </form>
+          </div>
+
+          <div class="panel">
+            <div class="panel-header"><h2>Add Eloquent Relationship</h2></div>
+            <form id="form-db-relation" class="form-stack">
+              <div class="field-row">
+                <label class="field">
+                  <span>Source Model</span>
+                  <input type="text" id="rel-model-a" placeholder="User" required />
+                </label>
+                <label class="field">
+                  <span>Relationship</span>
+                  <select id="rel-type"></select>
+                </label>
+                <label class="field">
+                  <span>Target Model</span>
+                  <input type="text" id="rel-model-b" placeholder="Article" required />
+                </label>
+              </div>
+              <label class="field">
+                <span>Foreign Key (optional)</span>
+                <input type="text" id="rel-fk" placeholder="user_id" />
+              </label>
+              <div class="form-actions">
+                <button type="submit" class="btn btn-primary">Inject Relationship</button>
+              </div>
+            </form>
+          </div>
+        </div>
+
+        <div class="two-col" style="margin-top: 16px;">
+          <div class="panel">
+            <div class="panel-header"><h2 id="db-tables-caption">Detected Tables</h2></div>
+            <div tabindex="0" role="region" aria-labelledby="db-tables-caption" class="table-wrapper">
+              <table class="data-table">
+                <thead>
+                  <tr><th>Table</th><th>Columns</th><th>Foreign Keys</th></tr>
+                </thead>
+                <tbody id="db-tables-tbody">
+                  <tr><td colspan="3" class="muted center">Open a project to inspect migrations.</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-header"><h2 id="db-models-caption">Detected Models</h2></div>
+            <div tabindex="0" role="region" aria-labelledby="db-models-caption" class="table-wrapper">
+              <table class="data-table">
+                <thead>
+                  <tr><th>Model</th><th>Fillable</th><th>Relationships</th></tr>
+                </thead>
+                <tbody id="db-models-tbody">
+                  <tr><td colspan="3" class="muted center">Open a project to inspect models.</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW: Page Builder -->
+      <section class="view" id="view-pages">
+        <header class="view-header">
+          <div>
+            <h1>Declarative Page Builder</h1>
+            <p class="muted">Compose Blade pages from inventory sections with automatic Data Provider and route wiring.</p>
+          </div>
+          <button type="button" class="btn btn-outline" id="btn-refresh-pages">Refresh Pages</button>
+        </header>
+
+        <div class="two-col">
+          <div class="panel">
+            <div class="panel-header"><h2>Create New Page</h2></div>
+            <form id="form-page-create" class="form-stack">
+              <label class="field">
+                <span>Page Name</span>
+                <input type="text" id="page-name" placeholder="homepage" required />
+              </label>
+              <div class="field-row">
+                <label class="field">
+                  <span>Layout</span>
+                  <select id="page-layout">
+                    <option value="layout.public">layout.public</option>
+                    <option value="layout.admin">layout.admin</option>
+                    <option value="layout.auth">layout.auth</option>
+                  </select>
+                </label>
+                <label class="field">
+                  <span>Route URI</span>
+                  <input type="text" id="page-route" placeholder="/homepage" />
+                </label>
+              </div>
+              <div class="form-actions">
+                <button type="submit" class="btn btn-primary">Create Page Config</button>
+              </div>
+            </form>
+
+            <div class="panel-divider"></div>
+            <div class="panel-header"><h2>Project Pages</h2></div>
+            <div id="pages-list" class="stack-list">
+              <p class="muted">No page configurations yet.</p>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-header">
+              <h2 id="selected-page-title">Select a page to compose</h2>
+              <button type="button" class="btn btn-sm btn-primary hidden" id="btn-build-page">Build Blade &amp; Route</button>
+            </div>
+            <div id="page-editor" class="hidden">
+              <div class="field-row" style="margin-bottom: 12px;">
+                <select id="page-section-picker" aria-label="Choose section to add"></select>
+                <button type="button" class="btn btn-outline" id="btn-add-page-section">Add Section</button>
+              </div>
+              <div id="page-sections-list" class="stack-list"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW: Themes -->
+      <section class="view" id="view-themes">
+        <header class="view-header">
+          <div>
+            <h1>Design System &amp; Themes</h1>
+            <p class="muted">Apply Tailwind CSS v4 CSS-variable themes across all generated Blade components.</p>
+          </div>
+        </header>
+
+        <div class="theme-grid" id="theme-grid"></div>
+
+        <div class="panel" style="margin-top: 16px; max-width: 560px;">
+          <div class="panel-header"><h2>Create Custom Theme</h2></div>
+          <form id="form-custom-theme" class="form-stack">
+            <div class="field-row">
+              <label class="field">
+                <span>Theme Name</span>
+                <input type="text" id="custom-theme-name" placeholder="Corporate Teal" required />
+              </label>
+              <label class="field">
+                <span>Primary Color</span>
+                <input type="color" id="custom-theme-primary" value="#0F766E" />
+              </label>
+            </div>
+            <div class="form-actions">
+              <button type="submit" class="btn btn-primary">Create &amp; Apply Custom Theme</button>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <!-- VIEW: Doctor & Logs -->
+      <section class="view" id="view-doctor">
+        <header class="view-header">
+          <div>
+            <h1>Doctor &amp; Activity Logs</h1>
+            <p class="muted">Verify local toolchain availability, Laravel adapter compatibility, and file ownership integrity.</p>
+          </div>
+          <button type="button" class="btn btn-primary" id="btn-run-doctor">Run Diagnostics</button>
+        </header>
+
+        <div class="doctor-grid" id="doctor-grid"></div>
+
+        <div class="panel" style="margin-top: 16px;">
+          <div class="panel-header">
+            <h2>Activity Log</h2>
+            <button type="button" class="btn btn-sm btn-ghost" id="btn-clear-log">Clear</button>
+          </div>
+          <pre class="code-output" id="activity-log">Ready.</pre>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Native Modal Dialog: Create Project -->
+  <dialog id="dialog-create-project" aria-labelledby="dialog-create-title">
+    <div class="dialog-header">
+      <h1 id="dialog-create-title">Create New Laravel Project</h1>
+      <button type="button" class="dialog-close" data-close-dialog aria-label="Close">&times;</button>
+    </div>
+    <form id="form-create-project" class="form-stack">
+      <label class="field">
+        <span>Project Name</span>
+        <input type="text" id="create-name" placeholder="inventory-system" required autofocus />
+      </label>
+
+      <div class="field">
+        <span>Destination Parent Folder</span>
+        <div class="input-with-btn">
+          <input type="text" id="create-parent" placeholder="Select folder..." required readonly />
+          <button type="button" class="btn btn-outline" id="btn-pick-parent">Browse</button>
+        </div>
+      </div>
+
+      <div class="field-row">
+        <label class="field">
+          <span>Database</span>
+          <select id="create-db">
+            <option value="mysql">MySQL</option>
+            <option value="pgsql">PostgreSQL</option>
+            <option value="sqlite">SQLite</option>
+          </select>
+        </label>
+        <label class="field">
+          <span>Starter Template</span>
+          <select id="create-template">
+            <option value="">Clean (None)</option>
+            <option value="admin">Admin Dashboard</option>
+            <option value="government">Government Profile</option>
+            <option value="company-profile">Company Profile</option>
+            <option value="news-portal">News Portal</option>
+            <option value="portfolio">Personal Portfolio</option>
+            <option value="inventory">Inventory System</option>
+          </select>
+        </label>
+      </div>
+
+      <div class="field-row">
+        <label class="field">
+          <span>Theme</span>
+          <select id="create-theme">
+            <option value="blue">Blue (Default)</option>
+            <option value="emerald">Emerald</option>
+            <option value="violet">Violet</option>
+            <option value="slate">Slate</option>
+            <option value="rose">Rose</option>
+            <option value="amber">Amber</option>
+          </select>
+        </label>
+      </div>
+
+      <label class="inline-check">
+        <input type="checkbox" id="create-auth" checked /> Install Authentication module
+      </label>
+      <label class="inline-check">
+        <input type="checkbox" id="create-no-install" /> Instant local scaffold (skip Composer network download)
+      </label>
+
+      <div class="dialog-actions">
+        <button type="button" class="btn btn-outline" data-close-dialog>Cancel</button>
+        <button type="submit" class="btn btn-primary" id="btn-submit-create">Create Project</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Native Modal Dialog: Installation Plan / Dry-Run Preview -->
+  <dialog id="dialog-install-plan" aria-labelledby="dialog-plan-title">
+    <div class="dialog-header">
+      <h1 id="dialog-plan-title">Installation Preview</h1>
+      <button type="button" class="dialog-close" data-close-dialog aria-label="Close">&times;</button>
+    </div>
+    <div id="plan-body" class="plan-body"></div>
+    <label class="inline-check hidden" id="plan-force-wrap">
+      <input type="checkbox" id="plan-force" /> Backup and overwrite conflicting files
+    </label>
+    <div class="dialog-actions">
+      <button type="button" class="btn btn-outline" data-close-dialog autofocus>Cancel</button>
+      <button type="button" class="btn btn-primary" id="btn-confirm-install">Install Now</button>
+    </div>
+  </dialog>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

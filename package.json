@@ -14,6 +14,10 @@
   "scripts": {
     "build": "npm --workspace=packages/cli run build",
     "pack:cli": "npm --workspace=packages/cli run build && npm --workspace=packages/cli pack",
+    "desktop:build": "npm run build && npm --workspace=packages/desktop run build",
+    "desktop:start": "npm run build && npm --workspace=packages/desktop run start",
+    "desktop:win": "npm run build && npm --workspace=packages/desktop run dist:win",
+    "desktop:win:installer": "npm run build && npm --workspace=packages/desktop run dist:win:installer",
     "dev": "npm --workspace=packages/cli run dev",
     "test": "npm --workspace=packages/cli run test",
     "test:watch": "npm --workspace=packages/cli run test:watch",

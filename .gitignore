@@ -2,6 +2,8 @@ node_modules/
 packages/cli/dist/
 packages/cli/inventory/
 packages/cli/schemas/
+packages/desktop/dist/
+packages/desktop/release/
 *.tgz
 .DS_Store
 *.log

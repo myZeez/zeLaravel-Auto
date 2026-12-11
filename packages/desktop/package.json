@@ -1,0 +1,67 @@
+{
+  "name": "zeleravel-desktop",
+  "version": "1.0.0",
+  "description": "zeLaravel Desktop — Visual Windows Application for Laravel Development Acceleration",
+  "author": "zeLaravel",
+  "type": "module",
+  "main": "./dist/main.js",
+  "scripts": {
+    "icon": "node scripts/generate-icon.mjs",
+    "build": "tsc -p tsconfig.json && node scripts/copy-renderer.mjs && node scripts/generate-icon.mjs",
+    "start": "npm run build && node scripts/launch-dev.mjs",
+    "dist:win": "npm run build && electron-builder --win portable --x64",
+    "dist:win:installer": "npm run build && electron-builder --win nsis portable --x64",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "zeleravel": "^1.0.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.13.10",
+    "electron": "35.7.5",
+    "electron-builder": "^26.0.12",
+    "typescript": "^5.8.2"
+  },
+  "build": {
+    "appId": "dev.zeleravel.desktop",
+    "productName": "zeLaravel Studio",
+    "electronVersion": "35.7.5",
+    "copyright": "Copyright © 2026 zeLaravel",
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "dist/**/*",
+      "assets/**/*",
+      "package.json"
+    ],
+    "extraResources": [
+      {
+        "from": "../../inventory",
+        "to": "inventory"
+      },
+      {
+        "from": "../../schemas",
+        "to": "schemas"
+      }
+    ],
+    "win": {
+      "icon": "assets/icon.ico",
+      "target": [
+        {
+          "target": "portable",
+          "arch": ["x64"]
+        }
+      ]
+    },
+    "portable": {
+      "artifactName": "zeLaravel-Studio-${version}-Windows-Portable.exe"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "artifactName": "zeLaravel-Studio-${version}-Windows-Setup.exe"
+    }
+  },
+  "license": "MIT"
+}
