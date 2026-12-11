@@ -1,0 +1,38 @@
+{
+  "$schema": "https://zeleravel.dev/schemas/manifest-v1.json",
+  "id": "layout.public",
+  "name": "Public Website Layout",
+  "type": "layout",
+  "category": "layout",
+  "version": "1.0.0",
+  "description": "Clean minimalist public website layout with navbar and footer",
+  "author": "zeLaravel",
+  "tags": ["layout", "public", "navbar", "footer", "website"],
+  "compatibility": {
+    "zeleravel": "^1.0.0",
+    "laravel": ">=12.0.0 <14.0.0",
+    "php": "^8.2",
+    "tailwind": "4.x"
+  },
+  "dependencies": {
+    "inventory": [],
+    "packages": [],
+    "capabilities": []
+  },
+  "component": {
+    "framework": "blade",
+    "tag": "x-layout.public",
+    "props": {
+      "title": { "type": "string", "default": "Welcome" }
+    }
+  },
+  "files": [
+    {
+      "source": "files/public.blade.php",
+      "destination": "resources/views/components/layout/public.blade.php",
+      "operation": "copy",
+      "group": "layouts",
+      "required": true
+    }
+  ]
+}

@@ -1,0 +1,38 @@
+{
+  "$schema": "https://zeleravel.dev/schemas/manifest-v1.json",
+  "id": "layout.auth",
+  "name": "Authentication Layout",
+  "type": "layout",
+  "category": "layout",
+  "version": "1.0.0",
+  "description": "Centered minimalist authentication card layout",
+  "author": "zeLaravel",
+  "tags": ["layout", "auth", "login", "register"],
+  "compatibility": {
+    "zeleravel": "^1.0.0",
+    "laravel": ">=12.0.0 <14.0.0",
+    "php": "^8.2",
+    "tailwind": "4.x"
+  },
+  "dependencies": {
+    "inventory": [],
+    "packages": [],
+    "capabilities": []
+  },
+  "component": {
+    "framework": "blade",
+    "tag": "x-layout.auth",
+    "props": {
+      "title": { "type": "string", "default": "Sign In" }
+    }
+  },
+  "files": [
+    {
+      "source": "files/auth.blade.php",
+      "destination": "resources/views/components/layout/auth.blade.php",
+      "operation": "copy",
+      "group": "layouts",
+      "required": true
+    }
+  ]
+}

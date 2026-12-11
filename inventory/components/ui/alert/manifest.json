@@ -1,0 +1,41 @@
+{
+  "$schema": "https://zeleravel.dev/schemas/component.schema.json",
+  "id": "ui.alert",
+  "name": "Alert",
+  "type": "component",
+  "category": "ui",
+  "version": "1.0.0",
+  "description": "Dismissible notification alert component powered by Alpine.js",
+  "author": "zeLaravel",
+  "tags": ["ui", "alert", "feedback", "alpine"],
+  "compatibility": {
+    "zeleravel": "^1.0.0",
+    "laravel": ">=12.0.0 <14.0.0",
+    "php": "^8.2",
+    "tailwind": "4.x"
+  },
+  "dependencies": {
+    "inventory": [],
+    "packages": [],
+    "capabilities": []
+  },
+  "component": {
+    "framework": "blade",
+    "tag": "x-ui.alert",
+    "variants": ["info", "success", "warning", "danger"],
+    "props": {
+      "variant": { "type": "string", "default": "info" },
+      "title": { "type": "string" },
+      "dismissible": { "type": "boolean", "default": false }
+    }
+  },
+  "files": [
+    {
+      "source": "files/alert.blade.php",
+      "destination": "resources/views/components/ui/alert.blade.php",
+      "operation": "copy",
+      "group": "views",
+      "required": true
+    }
+  ]
+}

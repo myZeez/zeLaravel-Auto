@@ -1,0 +1,40 @@
+{
+  "$schema": "https://zeleravel.dev/schemas/component.schema.json",
+  "id": "ui.card",
+  "name": "Card",
+  "type": "component",
+  "category": "ui",
+  "version": "1.0.0",
+  "description": "Minimalist container card with optional title, subtitle, and footer slot",
+  "author": "zeLaravel",
+  "tags": ["ui", "card", "container"],
+  "compatibility": {
+    "zeleravel": "^1.0.0",
+    "laravel": ">=12.0.0 <14.0.0",
+    "php": "^8.2",
+    "tailwind": "4.x"
+  },
+  "dependencies": {
+    "inventory": [],
+    "packages": [],
+    "capabilities": []
+  },
+  "component": {
+    "framework": "blade",
+    "tag": "x-ui.card",
+    "variants": ["default", "bordered"],
+    "props": {
+      "title": { "type": "string" },
+      "subtitle": { "type": "string" }
+    }
+  },
+  "files": [
+    {
+      "source": "files/card.blade.php",
+      "destination": "resources/views/components/ui/card.blade.php",
+      "operation": "copy",
+      "group": "views",
+      "required": true
+    }
+  ]
+}

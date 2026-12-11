@@ -1,0 +1,43 @@
+{
+  "$schema": "https://zeleravel.dev/schemas/component.schema.json",
+  "id": "ui.button",
+  "name": "Button",
+  "type": "component",
+  "category": "ui",
+  "version": "1.0.0",
+  "description": "Reusable minimalist button component with variants and sizes",
+  "author": "zeLaravel",
+  "tags": ["ui", "button", "action", "form"],
+  "compatibility": {
+    "zeleravel": "^1.0.0",
+    "laravel": ">=12.0.0 <14.0.0",
+    "php": "^8.2",
+    "tailwind": "4.x"
+  },
+  "dependencies": {
+    "inventory": [],
+    "packages": [],
+    "capabilities": []
+  },
+  "component": {
+    "framework": "blade",
+    "tag": "x-ui.button",
+    "variants": ["primary", "secondary", "outline", "danger", "ghost"],
+    "sizes": ["sm", "md", "lg"],
+    "props": {
+      "variant": { "type": "string", "default": "primary" },
+      "size": { "type": "string", "default": "md" },
+      "type": { "type": "string", "default": "button" },
+      "disabled": { "type": "boolean", "default": false }
+    }
+  },
+  "files": [
+    {
+      "source": "files/button.blade.php",
+      "destination": "resources/views/components/ui/button.blade.php",
+      "operation": "copy",
+      "group": "views",
+      "required": true
+    }
+  ]
+}

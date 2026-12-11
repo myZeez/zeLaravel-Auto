@@ -1,0 +1,42 @@
+{
+  "$schema": "https://zeleravel.dev/schemas/manifest-v1.json",
+  "id": "section.hero.split",
+  "name": "Hero Split",
+  "type": "section",
+  "category": "hero",
+  "version": "1.0.0",
+  "description": "Two-column split hero section with copy on left and visual placeholder on right",
+  "author": "zeLaravel",
+  "tags": ["section", "hero", "split", "landing"],
+  "compatibility": {
+    "zeleravel": "^1.0.0",
+    "laravel": ">=12.0.0 <14.0.0",
+    "php": "^8.2",
+    "tailwind": "4.x"
+  },
+  "dependencies": {
+    "inventory": [],
+    "packages": [],
+    "capabilities": []
+  },
+  "component": {
+    "framework": "blade",
+    "tag": "x-sections.hero.split",
+    "variants": ["split"],
+    "props": {
+      "title": { "type": "string", "default": "Modern Digital Solutions" },
+      "subtitle": { "type": "string", "default": "Delivering reliable platforms built on Laravel." },
+      "ctaText": { "type": "string", "default": "Learn More" },
+      "ctaHref": { "type": "string", "default": "#features" }
+    }
+  },
+  "files": [
+    {
+      "source": "files/hero-split.blade.php",
+      "destination": "resources/views/components/sections/hero/split.blade.php",
+      "operation": "copy",
+      "group": "sections",
+      "required": true
+    }
+  ]
+}

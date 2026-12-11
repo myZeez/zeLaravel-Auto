@@ -1,0 +1,121 @@
+{
+  "$schema": "https://zeleravel.dev/schemas/module.schema.json",
+  "id": "module.role-permission",
+  "name": "Role & Permission",
+  "type": "module",
+  "category": "security",
+  "version": "1.0.0",
+  "description": "Role-based access control (RBAC) module with roles, permissions, pivot migrations, and Eloquent relationships",
+  "author": "zeLaravel",
+  "tags": ["rbac", "roles", "permissions", "authorization", "security"],
+  "compatibility": {
+    "zeleravel": "^1.0.0",
+    "laravel": ">=12.0.0 <14.0.0",
+    "php": "^8.2"
+  },
+  "dependencies": {
+    "inventory": [
+      { "id": "layout.admin", "version": "^1.0.0" },
+      { "id": "ui.table", "version": "^1.0.0" },
+      { "id": "ui.badge", "version": "^1.0.0" }
+    ],
+    "packages": [],
+    "capabilities": ["database", "authentication"]
+  },
+  "capabilities": ["role-permission"],
+  "files": [
+    {
+      "source": "files/RoleController.php",
+      "destination": "app/Http/Controllers/Admin/RoleController.php",
+      "operation": "copy",
+      "group": "controllers",
+      "required": true
+    }
+  ],
+  "database": {
+    "tables": [
+      {
+        "name": "roles",
+        "options": { "timestamps": true, "soft_deletes": false },
+        "columns": [
+          { "name": "id", "type": "id" },
+          { "name": "name", "type": "string", "length": 100, "unique": true },
+          { "name": "slug", "type": "string", "length": 100, "unique": true }
+        ],
+        "indexes": [],
+        "foreign_keys": []
+      },
+      {
+        "name": "permissions",
+        "options": { "timestamps": true, "soft_deletes": false },
+        "columns": [
+          { "name": "id", "type": "id" },
+          { "name": "name", "type": "string", "length": 100, "unique": true },
+          { "name": "slug", "type": "string", "length": 100, "unique": true }
+        ],
+        "indexes": [],
+        "foreign_keys": []
+      },
+      {
+        "name": "permission_role",
+        "options": { "timestamps": false, "soft_deletes": false },
+        "columns": [
+          { "name": "role_id", "type": "foreignId" },
+          { "name": "permission_id", "type": "foreignId" }
+        ],
+        "indexes": [],
+        "foreign_keys": [
+          {
+            "column": "role_id",
+            "references": { "table": "roles", "column": "id" },
+            "on_delete": "cascade"
+          },
+          {
+            "column": "permission_id",
+            "references": { "table": "permissions", "column": "id" },
+            "on_delete": "cascade"
+          }
+        ]
+      }
+    ]
+  },
+  "models": [
+    {
+      "name": "Role",
+      "table": "roles",
+      "fillable": ["name", "slug"],
+      "relationships": [
+        {
+          "name": "permissions",
+          "type": "belongsToMany",
+          "model": "App\\Models\\Permission",
+          "pivot_table": "permission_role"
+        }
+      ]
+    },
+    {
+      "name": "Permission",
+      "table": "permissions",
+      "fillable": ["name", "slug"],
+      "relationships": [
+        {
+          "name": "roles",
+          "type": "belongsToMany",
+          "model": "App\\Models\\Role",
+          "pivot_table": "permission_role"
+        }
+      ]
+    }
+  ],
+  "routes": {
+    "file": "routes/zeleravel/roles.php",
+    "group": {
+      "prefix": "admin/roles",
+      "middleware": ["web", "auth"],
+      "name": "admin.roles."
+    },
+    "items": [
+      { "method": "GET", "uri": "/", "action": "App\\Http\\Controllers\\Admin\\RoleController@index", "name": "index" }
+    ]
+  }
+}

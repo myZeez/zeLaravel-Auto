@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://zeleravel.dev/schemas/page.schema.json",
+  "title": "zeLaravel Page Configuration Schema",
+  "type": "object",
+  "required": ["id", "name", "layout", "sections"],
+  "properties": {
+    "id": { "type": "string", "pattern": "^[a-z0-9-]+$" },
+    "name": { "type": "string", "minLength": 1 },
+    "layout": { "type": "string", "pattern": "^[a-z0-9-]+(\\.[a-z0-9-]+)+$" },
+    "route": { "type": "string" },
+    "sections": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["component"],
+        "properties": {
+          "id": { "type": "string" },
+          "component": { "type": "string" },
+          "variant": { "type": "string" },
+          "order": { "type": "integer" },
+          "props": { "type": "object" },
+          "bindings": { "type": "array" }
+        }
+      }
+    }
+  }
+}

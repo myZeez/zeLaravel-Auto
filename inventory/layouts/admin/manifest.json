@@ -1,0 +1,38 @@
+{
+  "$schema": "https://zeleravel.dev/schemas/manifest-v1.json",
+  "id": "layout.admin",
+  "name": "Admin Dashboard Layout",
+  "type": "layout",
+  "category": "layout",
+  "version": "1.0.0",
+  "description": "Responsive admin dashboard layout with collapsible Alpine.js sidebar and clean top navbar",
+  "author": "zeLaravel",
+  "tags": ["layout", "admin", "dashboard", "sidebar", "navbar"],
+  "compatibility": {
+    "zeleravel": "^1.0.0",
+    "laravel": ">=12.0.0 <14.0.0",
+    "php": "^8.2",
+    "tailwind": "4.x"
+  },
+  "dependencies": {
+    "inventory": [],
+    "packages": [],
+    "capabilities": []
+  },
+  "component": {
+    "framework": "blade",
+    "tag": "x-layout.admin",
+    "props": {
+      "title": { "type": "string", "default": "Dashboard" }
+    }
+  },
+  "files": [
+    {
+      "source": "files/admin.blade.php",
+      "destination": "resources/views/components/layout/admin.blade.php",
+      "operation": "copy",
+      "group": "layouts",
+      "required": true
+    }
+  ]
+}

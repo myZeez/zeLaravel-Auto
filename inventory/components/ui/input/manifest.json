@@ -1,0 +1,44 @@
+{
+  "$schema": "https://zeleravel.dev/schemas/component.schema.json",
+  "id": "ui.input",
+  "name": "Input",
+  "type": "component",
+  "category": "ui",
+  "version": "1.0.0",
+  "description": "Clean form input component with label, hint, and validation error display",
+  "author": "zeLaravel",
+  "tags": ["ui", "input", "form"],
+  "compatibility": {
+    "zeleravel": "^1.0.0",
+    "laravel": ">=12.0.0 <14.0.0",
+    "php": "^8.2",
+    "tailwind": "4.x"
+  },
+  "dependencies": {
+    "inventory": [],
+    "packages": [],
+    "capabilities": []
+  },
+  "component": {
+    "framework": "blade",
+    "tag": "x-ui.input",
+    "variants": ["default"],
+    "props": {
+      "name": { "type": "string", "required": true },
+      "label": { "type": "string" },
+      "type": { "type": "string", "default": "text" },
+      "placeholder": { "type": "string" },
+      "hint": { "type": "string" },
+      "required": { "type": "boolean", "default": false }
+    }
+  },
+  "files": [
+    {
+      "source": "files/input.blade.php",
+      "destination": "resources/views/components/ui/input.blade.php",
+      "operation": "copy",
+      "group": "views",
+      "required": true
+    }
+  ]
+}

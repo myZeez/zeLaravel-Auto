@@ -1,0 +1,65 @@
+{
+  "$schema": "https://zeleravel.dev/schemas/module.schema.json",
+  "id": "module.user-management",
+  "name": "User Management",
+  "type": "module",
+  "category": "administration",
+  "version": "1.0.0",
+  "description": "User directory, profile management, and status controls for Laravel admin dashboards",
+  "author": "zeLaravel",
+  "tags": ["users", "admin", "management"],
+  "compatibility": {
+    "zeleravel": "^1.0.0",
+    "laravel": ">=12.0.0 <14.0.0",
+    "php": "^8.2"
+  },
+  "dependencies": {
+    "inventory": [
+      { "id": "layout.admin", "version": "^1.0.0" },
+      { "id": "ui.button", "version": "^1.0.0" },
+      { "id": "ui.input", "version": "^1.0.0" },
+      { "id": "ui.table", "version": "^1.0.0" }
+    ],
+    "packages": [],
+    "capabilities": ["database", "authentication"]
+  },
+  "capabilities": ["user-management"],
+  "files": [
+    {
+      "source": "files/UserController.php",
+      "destination": "app/Http/Controllers/Admin/UserController.php",
+      "operation": "copy",
+      "group": "controllers",
+      "required": true
+    },
+    {
+      "source": "files/index.blade.php",
+      "destination": "resources/views/admin/users/index.blade.php",
+      "operation": "copy",
+      "group": "views",
+      "required": true
+    }
+  ],
+  "routes": {
+    "file": "routes/zeleravel/users.php",
+    "group": {
+      "prefix": "admin/users",
+      "middleware": ["web", "auth"],
+      "name": "admin.users."
+    },
+    "items": [
+      { "method": "GET", "uri": "/", "action": "App\\Http\\Controllers\\Admin\\UserController@index", "name": "index" },
+      { "method": "DELETE", "uri": "/{user}", "action": "App\\Http\\Controllers\\Admin\\UserController@destroy", "name": "destroy" }
+    ]
+  },
+  "bindings": [
+    {
+      "id": "user.list",
+      "provider": "UserDataProvider",
+      "method": "paginate",
+      "target": "users",
+      "model": "User",
+      "parameters": { "per_page": 15 }
+    }
+  ]
+}

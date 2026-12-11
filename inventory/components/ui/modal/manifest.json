@@ -1,0 +1,41 @@
+{
+  "$schema": "https://zeleravel.dev/schemas/component.schema.json",
+  "id": "ui.modal",
+  "name": "Modal",
+  "type": "component",
+  "category": "ui",
+  "version": "1.0.0",
+  "description": "Accessible Alpine.js modal dialog component",
+  "author": "zeLaravel",
+  "tags": ["ui", "modal", "dialog", "alpine"],
+  "compatibility": {
+    "zeleravel": "^1.0.0",
+    "laravel": ">=12.0.0 <14.0.0",
+    "php": "^8.2",
+    "tailwind": "4.x"
+  },
+  "dependencies": {
+    "inventory": [],
+    "packages": [],
+    "capabilities": []
+  },
+  "component": {
+    "framework": "blade",
+    "tag": "x-ui.modal",
+    "variants": ["default", "wide"],
+    "props": {
+      "name": { "type": "string", "required": true },
+      "title": { "type": "string" },
+      "maxWidth": { "type": "string", "default": "lg" }
+    }
+  },
+  "files": [
+    {
+      "source": "files/modal.blade.php",
+      "destination": "resources/views/components/ui/modal.blade.php",
+      "operation": "copy",
+      "group": "views",
+      "required": true
+    }
+  ]
+}

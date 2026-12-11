@@ -1,0 +1,36 @@
+{
+  "$schema": "https://zeleravel.dev/schemas/template.schema.json",
+  "id": "template.government",
+  "name": "Government Profile Starter",
+  "type": "template",
+  "category": "public-sector",
+  "version": "1.0.0",
+  "description": "Public government agency profile portal with vision/mission, services, and latest news",
+  "author": "zeLaravel",
+  "tags": ["template", "government", "public", "profile"],
+  "compatibility": {
+    "zeleravel": "^1.0.0",
+    "laravel": ">=12.0.0 <14.0.0",
+    "php": "^8.2"
+  },
+  "dependencies": {
+    "inventory": [
+      { "id": "layout.public", "version": "^1.0.0" },
+      { "id": "section.hero.minimal", "version": "^1.0.0" },
+      { "id": "section.feature.grid", "version": "^1.0.0" },
+      { "id": "section.latest-news", "version": "^1.0.0" },
+      { "id": "section.cta.centered", "version": "^1.0.0" }
+    ],
+    "packages": [],
+    "capabilities": []
+  },
+  "files": [
+    {
+      "source": "files/home.blade.php",
+      "destination": "resources/views/pages/government-home.blade.php",
+      "operation": "copy",
+      "group": "pages",
+      "required": true
+    }
+  ]
+}

@@ -1,0 +1,42 @@
+{
+  "$schema": "https://zeleravel.dev/schemas/manifest-v1.json",
+  "id": "section.hero.minimal",
+  "name": "Hero Minimal",
+  "type": "section",
+  "category": "hero",
+  "version": "1.0.0",
+  "description": "Clean minimalist centered hero section",
+  "author": "zeLaravel",
+  "tags": ["section", "hero", "minimal", "landing"],
+  "compatibility": {
+    "zeleravel": "^1.0.0",
+    "laravel": ">=12.0.0 <14.0.0",
+    "php": "^8.2",
+    "tailwind": "4.x"
+  },
+  "dependencies": {
+    "inventory": [],
+    "packages": [],
+    "capabilities": []
+  },
+  "component": {
+    "framework": "blade",
+    "tag": "x-sections.hero.minimal",
+    "variants": ["minimal"],
+    "props": {
+      "title": { "type": "string", "default": "Build Laravel Applications Faster" },
+      "subtitle": { "type": "string", "default": "Reusable components, clean architecture, and modular workflows." },
+      "ctaText": { "type": "string", "default": "Get Started" },
+      "ctaHref": { "type": "string", "default": "#" }
+    }
+  },
+  "files": [
+    {
+      "source": "files/hero-minimal.blade.php",
+      "destination": "resources/views/components/sections/hero/minimal.blade.php",
+      "operation": "copy",
+      "group": "sections",
+      "required": true
+    }
+  ]
+}

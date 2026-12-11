@@ -1,0 +1,26 @@
+{
+  "name": "zeleravel-monorepo",
+  "version": "1.0.0",
+  "private": true,
+  "description": "zeLaravel CLI — Modular Component-Based Laravel Development Accelerator",
+  "workspaces": [
+    "packages/*"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/myZeez/zeLaravel-Auto.git"
+  },
+  "homepage": "https://github.com/myZeez/zeLaravel-Auto#readme",
+  "scripts": {
+    "build": "npm --workspace=packages/cli run build",
+    "pack:cli": "npm --workspace=packages/cli run build && npm --workspace=packages/cli pack",
+    "dev": "npm --workspace=packages/cli run dev",
+    "test": "npm --workspace=packages/cli run test",
+    "test:watch": "npm --workspace=packages/cli run test:watch",
+    "typecheck": "npm --workspace=packages/cli run typecheck",
+    "ze": "node packages/cli/dist/index.js"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}

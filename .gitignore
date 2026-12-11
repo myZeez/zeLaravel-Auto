@@ -1,0 +1,11 @@
+node_modules/
+packages/cli/dist/
+packages/cli/inventory/
+packages/cli/schemas/
+*.tgz
+.DS_Store
+*.log
+.zeleravel/backups/
+.zeleravel/transactions/
+coverage/
+tmp/

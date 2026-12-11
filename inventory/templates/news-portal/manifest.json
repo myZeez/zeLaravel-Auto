@@ -1,0 +1,34 @@
+{
+  "$schema": "https://zeleravel.dev/schemas/template.schema.json",
+  "id": "template.news-portal",
+  "name": "News Portal Starter",
+  "type": "template",
+  "category": "media",
+  "version": "1.0.0",
+  "description": "Online news portal with article listing, categories, and admin CMS",
+  "author": "zeLaravel",
+  "tags": ["template", "news", "blog", "cms"],
+  "compatibility": {
+    "zeleravel": "^1.0.0",
+    "laravel": ">=12.0.0 <14.0.0",
+    "php": "^8.2"
+  },
+  "dependencies": {
+    "inventory": [
+      { "id": "layout.public", "version": "^1.0.0" },
+      { "id": "section.latest-news", "version": "^1.0.0" },
+      { "id": "module.article", "version": "^1.0.0" }
+    ],
+    "packages": [],
+    "capabilities": []
+  },
+  "files": [
+    {
+      "source": "files/news-home.blade.php",
+      "destination": "resources/views/pages/news-home.blade.php",
+      "operation": "copy",
+      "group": "pages",
+      "required": true
+    }
+  ]
+}

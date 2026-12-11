@@ -1,0 +1,95 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://zeleravel.dev/schemas/manifest-v1.json",
+  "title": "zeLaravel Inventory Manifest v1",
+  "type": "object",
+  "required": ["id", "name", "type", "version", "description", "compatibility", "files"],
+  "properties": {
+    "$schema": { "type": "string" },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]+(\\.[a-z0-9-]+)+$"
+    },
+    "name": { "type": "string", "minLength": 1 },
+    "type": {
+      "type": "string",
+      "enum": ["component", "section", "layout", "module", "template", "theme"]
+    },
+    "category": { "type": "string" },
+    "version": {
+      "type": "string",
+      "pattern": "^\\d+\\.\\d+\\.\\d+$"
+    },
+    "description": { "type": "string" },
+    "author": { "type": "string" },
+    "tags": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "compatibility": {
+      "type": "object",
+      "required": ["zeleravel", "laravel", "php"],
+      "properties": {
+        "zeleravel": { "type": "string" },
+        "laravel": { "type": "string" },
+        "php": { "type": "string" },
+        "tailwind": { "type": "string" }
+      }
+    },
+    "dependencies": {
+      "type": "object",
+      "properties": {
+        "inventory": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["id", "version"],
+            "properties": {
+              "id": { "type": "string" },
+              "version": { "type": "string" }
+            }
+          }
+        },
+        "packages": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["manager", "name", "version"],
+            "properties": {
+              "manager": { "type": "string", "enum": ["composer", "npm"] },
+              "name": { "type": "string" },
+              "version": { "type": "string" },
+              "dev": { "type": "boolean" },
+              "required": { "type": "boolean" }
+            }
+          }
+        },
+        "capabilities": {
+          "type": "array",
+          "items": { "type": "string" }
+        }
+      }
+    },
+    "files": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["source", "destination", "operation"],
+        "properties": {
+          "source": { "type": "string" },
+          "destination": { "type": "string" },
+          "operation": {
+            "type": "string",
+            "enum": ["copy", "render", "create", "append", "merge", "remove"]
+          },
+          "group": { "type": "string" },
+          "required": { "type": "boolean" }
+        }
+      }
+    },
+    "capabilities": {
+      "type": "array",
+      "items": { "type": "string" }
+    }
+  }
+}

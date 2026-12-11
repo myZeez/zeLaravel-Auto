@@ -1,0 +1,23 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://zeleravel.dev/schemas/theme.schema.json",
+  "title": "zeLaravel Theme Manifest Schema",
+  "allOf": [
+    { "$ref": "./manifest-v1.json" },
+    {
+      "properties": {
+        "type": { "const": "theme" },
+        "theme": {
+          "type": "object",
+          "required": ["id", "name", "tokens"],
+          "properties": {
+            "id": { "type": "string" },
+            "name": { "type": "string" },
+            "dark_mode": { "type": "boolean" },
+            "tokens": { "type": "object" }
+          }
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,35 @@
+{
+  "$schema": "https://zeleravel.dev/schemas/template.schema.json",
+  "id": "template.company-profile",
+  "name": "Company Profile Starter",
+  "type": "template",
+  "category": "business",
+  "version": "1.0.0",
+  "description": "Minimalist corporate profile starter with split hero, services grid, and contact CTA",
+  "author": "zeLaravel",
+  "tags": ["template", "company", "corporate", "landing"],
+  "compatibility": {
+    "zeleravel": "^1.0.0",
+    "laravel": ">=12.0.0 <14.0.0",
+    "php": "^8.2"
+  },
+  "dependencies": {
+    "inventory": [
+      { "id": "layout.public", "version": "^1.0.0" },
+      { "id": "section.hero.split", "version": "^1.0.0" },
+      { "id": "section.feature.grid", "version": "^1.0.0" },
+      { "id": "section.cta.centered", "version": "^1.0.0" }
+    ],
+    "packages": [],
+    "capabilities": []
+  },
+  "files": [
+    {
+      "source": "files/home.blade.php",
+      "destination": "resources/views/pages/company-home.blade.php",
+      "operation": "copy",
+      "group": "pages",
+      "required": true
+    }
+  ]
+}

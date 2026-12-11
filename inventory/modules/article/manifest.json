@@ -1,0 +1,173 @@
+{
+  "$schema": "https://zeleravel.dev/schemas/module.schema.json",
+  "id": "module.article",
+  "name": "Article Management",
+  "type": "module",
+  "category": "content",
+  "version": "1.0.0",
+  "description": "Complete article and category management module with database migrations, models, relationships, controller, views, routes, and ArticleDataProvider",
+  "author": "zeLaravel",
+  "tags": ["article", "articles", "content", "cms", "news"],
+  "compatibility": {
+    "zeleravel": "^1.0.0",
+    "laravel": ">=12.0.0 <14.0.0",
+    "php": "^8.2"
+  },
+  "dependencies": {
+    "inventory": [
+      { "id": "layout.admin", "version": "^1.0.0" },
+      { "id": "ui.button", "version": "^1.0.0" },
+      { "id": "ui.input", "version": "^1.0.0" },
+      { "id": "ui.table", "version": "^1.0.0" },
+      { "id": "ui.badge", "version": "^1.0.0" }
+    ],
+    "packages": [],
+    "capabilities": ["database", "authentication"]
+  },
+  "files": [
+    {
+      "source": "files/ArticleController.php",
+      "destination": "app/Http/Controllers/ArticleController.php",
+      "operation": "copy",
+      "group": "controllers",
+      "required": true
+    },
+    {
+      "source": "files/ArticleRequest.php",
+      "destination": "app/Http/Requests/ArticleRequest.php",
+      "operation": "copy",
+      "group": "requests",
+      "required": true
+    },
+    {
+      "source": "files/index.blade.php",
+      "destination": "resources/views/articles/index.blade.php",
+      "operation": "copy",
+      "group": "views",
+      "required": true
+    },
+    {
+      "source": "files/create.blade.php",
+      "destination": "resources/views/articles/create.blade.php",
+      "operation": "copy",
+      "group": "views",
+      "required": true
+    }
+  ],
+  "database": {
+    "tables": [
+      {
+        "name": "categories",
+        "options": { "timestamps": true, "soft_deletes": false },
+        "columns": [
+          { "name": "id", "type": "id" },
+          { "name": "name", "type": "string", "length": 150 },
+          { "name": "slug", "type": "string", "length": 150, "unique": true }
+        ],
+        "indexes": [],
+        "foreign_keys": []
+      },
+      {
+        "name": "articles",
+        "options": { "timestamps": true, "soft_deletes": true },
+        "columns": [
+          { "name": "id", "type": "id" },
+          { "name": "user_id", "type": "foreignId" },
+          { "name": "category_id", "type": "foreignId", "nullable": true },
+          { "name": "title", "type": "string", "length": 255 },
+          { "name": "slug", "type": "string", "length": 255, "unique": true },
+          { "name": "content", "type": "longText", "nullable": true },
+          {
+            "name": "status",
+            "type": "enum",
+            "values": ["draft", "published", "archived"],
+            "default": "draft"
+          },
+          { "name": "published_at", "type": "timestamp", "nullable": true }
+        ],
+        "indexes": [
+          { "name": "articles_status_index", "type": "index", "columns": ["status"] }
+        ],
+        "foreign_keys": [
+          {
+            "column": "user_id",
+            "references": { "table": "users", "column": "id" },
+            "on_delete": "cascade"
+          },
+          {
+            "column": "category_id",
+            "references": { "table": "categories", "column": "id" },
+            "on_delete": "set null"
+          }
+        ]
+      }
+    ]
+  },
+  "models": [
+    {
+      "name": "Category",
+      "table": "categories",
+      "fillable": ["name", "slug"],
+      "relationships": [
+        {
+          "name": "articles",
+          "type": "hasMany",
+          "model": "App\\Models\\Article",
+          "foreign_key": "category_id"
+        }
+      ]
+    },
+    {
+      "name": "Article",
+      "table": "articles",
+      "soft_deletes": true,
+      "fillable": ["user_id", "category_id", "title", "slug", "content", "status", "published_at"],
+      "casts": { "published_at": "datetime" },
+      "relationships": [
+        {
+          "name": "author",
+          "type": "belongsTo",
+          "model": "App\\Models\\User",
+          "foreign_key": "user_id"
+        },
+        {
+          "name": "category",
+          "type": "belongsTo",
+          "model": "App\\Models\\Category",
+          "foreign_key": "category_id"
+        }
+      ]
+    }
+  ],
+  "routes": {
+    "file": "routes/zeleravel/articles.php",
+    "group": {
+      "prefix": "admin/articles",
+      "middleware": ["web", "auth"],
+      "name": "admin.articles."
+    },
+    "items": [
+      { "method": "GET", "uri": "/", "action": "ArticleController@index", "name": "index" },
+      { "method": "GET", "uri": "/create", "action": "ArticleController@create", "name": "create" },
+      { "method": "POST", "uri": "/", "action": "ArticleController@store", "name": "store" },
+      { "method": "DELETE", "uri": "/{article}", "action": "ArticleController@destroy", "name": "destroy" }
+    ]
+  },
+  "bindings": [
+    {
+      "id": "article.list",
+      "provider": "ArticleDataProvider",
+      "method": "paginate",
+      "target": "articles",
+      "model": "Article",
+      "parameters": { "per_page": 10 }
+    }
+  ],
+  "capabilities": ["article-management", "content-management"],
+  "hooks": {
+    "after_install": [
+      { "action": "register_routes" },
+      { "action": "notify_migration" }
+    ]
+  }
+}

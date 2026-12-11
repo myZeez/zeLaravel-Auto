@@ -1,0 +1,69 @@
+{
+  "$schema": "https://zeleravel.dev/schemas/module.schema.json",
+  "id": "module.authentication",
+  "name": "Authentication",
+  "type": "module",
+  "category": "security",
+  "version": "1.0.0",
+  "description": "Session-based Laravel authentication module (login, register, logout, remember me)",
+  "author": "zeLaravel",
+  "tags": ["auth", "authentication", "login", "register", "security"],
+  "compatibility": {
+    "zeleravel": "^1.0.0",
+    "laravel": ">=12.0.0 <14.0.0",
+    "php": "^8.2"
+  },
+  "dependencies": {
+    "inventory": [
+      { "id": "layout.auth", "version": "^1.0.0" },
+      { "id": "ui.button", "version": "^1.0.0" },
+      { "id": "ui.input", "version": "^1.0.0" }
+    ],
+    "packages": [],
+    "capabilities": []
+  },
+  "capabilities": ["authentication"],
+  "files": [
+    {
+      "source": "files/AuthController.php",
+      "destination": "app/Http/Controllers/Auth/AuthController.php",
+      "operation": "copy",
+      "group": "controllers",
+      "required": true
+    },
+    {
+      "source": "files/login.blade.php",
+      "destination": "resources/views/auth/login.blade.php",
+      "operation": "copy",
+      "group": "views",
+      "required": true
+    },
+    {
+      "source": "files/register.blade.php",
+      "destination": "resources/views/auth/register.blade.php",
+      "operation": "copy",
+      "group": "views",
+      "required": true
+    }
+  ],
+  "routes": {
+    "file": "routes/zeleravel/auth.php",
+    "group": {
+      "middleware": ["web"],
+      "name": "auth."
+    },
+    "items": [
+      { "method": "GET", "uri": "/login", "action": "App\\Http\\Controllers\\Auth\\AuthController@showLogin", "name": "login" },
+      { "method": "POST", "uri": "/login", "action": "App\\Http\\Controllers\\Auth\\AuthController@login", "name": "login.submit" },
+      { "method": "GET", "uri": "/register", "action": "App\\Http\\Controllers\\Auth\\AuthController@showRegister", "name": "register" },
+      { "method": "POST", "uri": "/register", "action": "App\\Http\\Controllers\\Auth\\AuthController@register", "name": "register.submit" },
+      { "method": "POST", "uri": "/logout", "action": "App\\Http\\Controllers\\Auth\\AuthController@logout", "name": "logout", "middleware": ["auth"] }
+    ]
+  },
+  "hooks": {
+    "after_install": [
+      { "action": "register_routes" },
+      { "action": "register_inventory" }
+    ]
+  }
+}

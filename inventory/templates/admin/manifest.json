@@ -1,0 +1,64 @@
+{
+  "$schema": "https://zeleravel.dev/schemas/template.schema.json",
+  "id": "template.admin",
+  "name": "Admin Dashboard Starter",
+  "type": "template",
+  "category": "dashboard",
+  "version": "1.0.0",
+  "description": "Complete minimalist admin dashboard starter with KPI cards, user management, and authentication",
+  "author": "zeLaravel",
+  "tags": ["template", "admin", "dashboard", "starter"],
+  "compatibility": {
+    "zeleravel": "^1.0.0",
+    "laravel": ">=12.0.0 <14.0.0",
+    "php": "^8.2"
+  },
+  "dependencies": {
+    "inventory": [
+      { "id": "layout.admin", "version": "^1.0.0" },
+      { "id": "ui.stat-card", "version": "^1.0.0" },
+      { "id": "ui.card", "version": "^1.0.0" },
+      { "id": "ui.table", "version": "^1.0.0" },
+      { "id": "ui.badge", "version": "^1.0.0" },
+      { "id": "module.authentication", "version": "^1.0.0" },
+      { "id": "module.user-management", "version": "^1.0.0" }
+    ],
+    "packages": [],
+    "capabilities": []
+  },
+  "files": [
+    {
+      "source": "files/DashboardController.php",
+      "destination": "app/Http/Controllers/Admin/DashboardController.php",
+      "operation": "copy",
+      "group": "controllers",
+      "required": true
+    },
+    {
+      "source": "files/dashboard.blade.php",
+      "destination": "resources/views/admin/dashboard.blade.php",
+      "operation": "copy",
+      "group": "views",
+      "required": true
+    }
+  ],
+  "routes": {
+    "file": "routes/zeleravel/admin-dashboard.php",
+    "group": {
+      "prefix": "admin",
+      "middleware": ["web", "auth"],
+      "name": "admin."
+    },
+    "items": [
+      { "method": "GET", "uri": "/", "action": "App\\Http\\Controllers\\Admin\\DashboardController@index", "name": "dashboard" }
+    ]
+  },
+  "bindings": [
+    {
+      "id": "admin.summary",
+      "provider": "DashboardDataProvider",
+      "method": "getSummary",
+      "target": "summary"
+    }
+  ]
+}

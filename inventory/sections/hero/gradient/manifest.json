@@ -1,0 +1,40 @@
+{
+  "$schema": "https://zeleravel.dev/schemas/manifest-v1.json",
+  "id": "section.hero.gradient",
+  "name": "Hero Gradient",
+  "type": "section",
+  "category": "hero",
+  "version": "1.0.0",
+  "description": "Subtle slate-to-white hero section",
+  "author": "zeLaravel",
+  "tags": ["section", "hero", "gradient", "landing"],
+  "compatibility": {
+    "zeleravel": "^1.0.0",
+    "laravel": ">=12.0.0 <14.0.0",
+    "php": "^8.2",
+    "tailwind": "4.x"
+  },
+  "dependencies": {
+    "inventory": [],
+    "packages": [],
+    "capabilities": []
+  },
+  "component": {
+    "framework": "blade",
+    "tag": "x-sections.hero.gradient",
+    "variants": ["gradient"],
+    "props": {
+      "title": { "type": "string", "default": "Crafted with Precision" },
+      "subtitle": { "type": "string", "default": "Showcase projects, work, and achievements with clarity." }
+    }
+  },
+  "files": [
+    {
+      "source": "files/hero-gradient.blade.php",
+      "destination": "resources/views/components/sections/hero/gradient.blade.php",
+      "operation": "copy",
+      "group": "sections",
+      "required": true
+    }
+  ]
+}

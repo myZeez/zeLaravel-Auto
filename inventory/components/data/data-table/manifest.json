@@ -1,0 +1,39 @@
+{
+  "$schema": "https://zeleravel.dev/schemas/component.schema.json",
+  "id": "ui.table",
+  "name": "Data Table",
+  "type": "component",
+  "category": "data",
+  "version": "1.0.0",
+  "description": "Responsive minimalist data table component",
+  "author": "zeLaravel",
+  "tags": ["ui", "table", "data", "dashboard"],
+  "compatibility": {
+    "zeleravel": "^1.0.0",
+    "laravel": ">=12.0.0 <14.0.0",
+    "php": "^8.2",
+    "tailwind": "4.x"
+  },
+  "dependencies": {
+    "inventory": [],
+    "packages": [],
+    "capabilities": []
+  },
+  "component": {
+    "framework": "blade",
+    "tag": "x-ui.table",
+    "variants": ["default", "compact"],
+    "props": {
+      "headers": { "type": "array", "default": [] }
+    }
+  },
+  "files": [
+    {
+      "source": "files/table.blade.php",
+      "destination": "resources/views/components/ui/table.blade.php",
+      "operation": "copy",
+      "group": "views",
+      "required": true
+    }
+  ]
+}

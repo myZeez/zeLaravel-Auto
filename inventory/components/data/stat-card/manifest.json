@@ -1,0 +1,42 @@
+{
+  "$schema": "https://zeleravel.dev/schemas/component.schema.json",
+  "id": "ui.stat-card",
+  "name": "Statistics Card",
+  "type": "component",
+  "category": "data",
+  "version": "1.0.0",
+  "description": "Dashboard statistics card with KPI value and optional trend indicator",
+  "author": "zeLaravel",
+  "tags": ["ui", "dashboard", "statistics", "card", "kpi"],
+  "compatibility": {
+    "zeleravel": "^1.0.0",
+    "laravel": ">=12.0.0 <14.0.0",
+    "php": "^8.2",
+    "tailwind": "4.x"
+  },
+  "dependencies": {
+    "inventory": [],
+    "packages": [],
+    "capabilities": []
+  },
+  "component": {
+    "framework": "blade",
+    "tag": "x-ui.stat-card",
+    "variants": ["simple", "with-trend"],
+    "props": {
+      "label": { "type": "string", "required": true },
+      "value": { "type": "string", "required": true },
+      "trend": { "type": "string" },
+      "trendUp": { "type": "boolean", "default": true }
+    }
+  },
+  "files": [
+    {
+      "source": "files/stat-card.blade.php",
+      "destination": "resources/views/components/ui/stat-card.blade.php",
+      "operation": "copy",
+      "group": "views",
+      "required": true
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://zeleravel.dev/schemas/template.schema.json",
+  "title": "zeLaravel Starter Template Manifest",
+  "allOf": [
+    { "$ref": "./manifest-v1.json" },
+    {
+      "properties": {
+        "type": { "const": "template" },
+        "pages": { "type": "array" }
+      }
+    }
+  ]
+}

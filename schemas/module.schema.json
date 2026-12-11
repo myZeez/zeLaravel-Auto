@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://zeleravel.dev/schemas/module.schema.json",
+  "title": "zeLaravel Module Manifest",
+  "allOf": [
+    { "$ref": "./manifest-v1.json" },
+    {
+      "properties": {
+        "type": { "const": "module" },
+        "database": { "type": "object" },
+        "models": { "type": "array" },
+        "routes": { "type": "object" },
+        "bindings": { "type": "array" }
+      }
+    }
+  ]
+}

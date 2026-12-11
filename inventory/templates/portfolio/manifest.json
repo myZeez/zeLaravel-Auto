@@ -1,0 +1,35 @@
+{
+  "$schema": "https://zeleravel.dev/schemas/template.schema.json",
+  "id": "template.portfolio",
+  "name": "Personal Portfolio Starter",
+  "type": "template",
+  "category": "personal",
+  "version": "1.0.0",
+  "description": "Clean personal portfolio website starter with hero, projects showcase, and contact CTA",
+  "author": "zeLaravel",
+  "tags": ["template", "portfolio", "personal"],
+  "compatibility": {
+    "zeleravel": "^1.0.0",
+    "laravel": ">=12.0.0 <14.0.0",
+    "php": "^8.2"
+  },
+  "dependencies": {
+    "inventory": [
+      { "id": "layout.public", "version": "^1.0.0" },
+      { "id": "section.hero.gradient", "version": "^1.0.0" },
+      { "id": "section.feature.grid", "version": "^1.0.0" },
+      { "id": "section.cta.centered", "version": "^1.0.0" }
+    ],
+    "packages": [],
+    "capabilities": []
+  },
+  "files": [
+    {
+      "source": "files/portfolio.blade.php",
+      "destination": "resources/views/pages/portfolio.blade.php",
+      "operation": "copy",
+      "group": "pages",
+      "required": true
+    }
+  ]
+}

@@ -1,0 +1,39 @@
+{
+  "$schema": "https://zeleravel.dev/schemas/component.schema.json",
+  "id": "ui.badge",
+  "name": "Badge",
+  "type": "component",
+  "category": "ui",
+  "version": "1.0.0",
+  "description": "Minimal status badge component",
+  "author": "zeLaravel",
+  "tags": ["ui", "badge", "status", "pill"],
+  "compatibility": {
+    "zeleravel": "^1.0.0",
+    "laravel": ">=12.0.0 <14.0.0",
+    "php": "^8.2",
+    "tailwind": "4.x"
+  },
+  "dependencies": {
+    "inventory": [],
+    "packages": [],
+    "capabilities": []
+  },
+  "component": {
+    "framework": "blade",
+    "tag": "x-ui.badge",
+    "variants": ["default", "primary", "success", "warning", "danger"],
+    "props": {
+      "variant": { "type": "string", "default": "default" }
+    }
+  },
+  "files": [
+    {
+      "source": "files/badge.blade.php",
+      "destination": "resources/views/components/ui/badge.blade.php",
+      "operation": "copy",
+      "group": "views",
+      "required": true
+    }
+  ]
+}

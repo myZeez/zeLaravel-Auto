@@ -1,0 +1,38 @@
+{
+  "$schema": "https://zeleravel.dev/schemas/theme.schema.json",
+  "id": "theme.default",
+  "name": "Blue Default Theme",
+  "type": "theme",
+  "category": "theme",
+  "version": "1.0.0",
+  "description": "Default clean blue minimalist zeLaravel theme",
+  "author": "zeLaravel",
+  "tags": ["theme", "blue", "default"],
+  "compatibility": {
+    "zeleravel": "^1.0.0",
+    "laravel": ">=12.0.0 <14.0.0",
+    "php": "^8.2",
+    "tailwind": "4.x"
+  },
+  "dependencies": { "inventory": [], "packages": [], "capabilities": [] },
+  "files": [],
+  "theme": {
+    "id": "theme.default",
+    "name": "Blue Default",
+    "dark_mode": true,
+    "tokens": {
+      "colors": {
+        "primary": "#2563EB",
+        "primary_hover": "#1D4ED8",
+        "secondary": "#475569",
+        "background": "#FFFFFF",
+        "surface": "#F8FAFC",
+        "text": "#0F172A",
+        "border": "#E2E8F0"
+      },
+      "radius": { "sm": "6px", "md": "8px", "lg": "12px" },
+      "spacing": { "sm": "8px", "md": "16px", "lg": "24px" },
+      "typography": { "font_family": "Inter, ui-sans-serif, system-ui, sans-serif" }
+    }
+  }
+}

@@ -1,0 +1,40 @@
+{
+  "$schema": "https://zeleravel.dev/schemas/manifest-v1.json",
+  "id": "section.feature.grid",
+  "name": "Feature Grid",
+  "type": "section",
+  "category": "feature",
+  "version": "1.0.0",
+  "description": "Responsive three-column feature showcase section",
+  "author": "zeLaravel",
+  "tags": ["section", "features", "grid", "landing"],
+  "compatibility": {
+    "zeleravel": "^1.0.0",
+    "laravel": ">=12.0.0 <14.0.0",
+    "php": "^8.2",
+    "tailwind": "4.x"
+  },
+  "dependencies": {
+    "inventory": [],
+    "packages": [],
+    "capabilities": []
+  },
+  "component": {
+    "framework": "blade",
+    "tag": "x-sections.feature.grid",
+    "variants": ["grid"],
+    "props": {
+      "heading": { "type": "string", "default": "Core Capabilities" },
+      "columns": { "type": "number", "default": 3 }
+    }
+  },
+  "files": [
+    {
+      "source": "files/feature-grid.blade.php",
+      "destination": "resources/views/components/sections/feature/grid.blade.php",
+      "operation": "copy",
+      "group": "sections",
+      "required": true
+    }
+  ]
+}

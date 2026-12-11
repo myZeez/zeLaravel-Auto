@@ -1,0 +1,52 @@
+{
+  "$schema": "https://zeleravel.dev/schemas/manifest-v1.json",
+  "id": "section.latest-news",
+  "name": "Latest News Section",
+  "type": "section",
+  "category": "news",
+  "version": "1.0.0",
+  "description": "Latest news grid bound automatically to the Article module via LatestNewsProvider",
+  "author": "zeLaravel",
+  "tags": ["section", "news", "articles", "data-binding"],
+  "compatibility": {
+    "zeleravel": "^1.0.0",
+    "laravel": ">=12.0.0 <14.0.0",
+    "php": "^8.2",
+    "tailwind": "4.x"
+  },
+  "dependencies": {
+    "inventory": [
+      { "id": "module.article", "version": "^1.0.0" }
+    ],
+    "packages": [],
+    "capabilities": []
+  },
+  "component": {
+    "framework": "blade",
+    "tag": "x-sections.latest-news",
+    "variants": ["grid", "list"],
+    "props": {
+      "heading": { "type": "string", "default": "Latest News" },
+      "items": { "type": "collection", "default": [] }
+    }
+  },
+  "bindings": [
+    {
+      "id": "latest-news.items",
+      "provider": "LatestNewsProvider",
+      "method": "getData",
+      "target": "latestArticles",
+      "model": "Article",
+      "parameters": { "limit": 6 }
+    }
+  ],
+  "files": [
+    {
+      "source": "files/latest-news.blade.php",
+      "destination": "resources/views/components/sections/latest-news.blade.php",
+      "operation": "copy",
+      "group": "sections",
+      "required": true
+    }
+  ]
+}

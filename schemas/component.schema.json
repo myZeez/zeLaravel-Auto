@@ -1,0 +1,24 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://zeleravel.dev/schemas/component.schema.json",
+  "title": "zeLaravel Component Manifest",
+  "allOf": [
+    { "$ref": "./manifest-v1.json" },
+    {
+      "properties": {
+        "type": { "const": "component" },
+        "component": {
+          "type": "object",
+          "required": ["framework", "tag"],
+          "properties": {
+            "framework": { "type": "string", "enum": ["blade"] },
+            "tag": { "type": "string" },
+            "variants": { "type": "array", "items": { "type": "string" } },
+            "sizes": { "type": "array", "items": { "type": "string" } },
+            "props": { "type": "object" }
+          }
+        }
+      }
+    }
+  ]
+}

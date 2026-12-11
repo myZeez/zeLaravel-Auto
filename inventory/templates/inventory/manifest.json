@@ -1,0 +1,102 @@
+{
+  "$schema": "https://zeleravel.dev/schemas/template.schema.json",
+  "id": "template.inventory",
+  "name": "Inventory System Starter",
+  "type": "template",
+  "category": "operations",
+  "version": "1.0.0",
+  "description": "Complete inventory management starter with products, suppliers, and stock transactions schemas",
+  "author": "zeLaravel",
+  "tags": ["template", "inventory", "stock", "warehouse", "products"],
+  "compatibility": {
+    "zeleravel": "^1.0.0",
+    "laravel": ">=12.0.0 <14.0.0",
+    "php": "^8.2"
+  },
+  "dependencies": {
+    "inventory": [
+      { "id": "layout.admin", "version": "^1.0.0" },
+      { "id": "ui.stat-card", "version": "^1.0.0" },
+      { "id": "ui.table", "version": "^1.0.0" },
+      { "id": "ui.button", "version": "^1.0.0" },
+      { "id": "module.authentication", "version": "^1.0.0" }
+    ],
+    "packages": [],
+    "capabilities": []
+  },
+  "files": [
+    {
+      "source": "files/inventory-dashboard.blade.php",
+      "destination": "resources/views/inventory/dashboard.blade.php",
+      "operation": "copy",
+      "group": "views",
+      "required": true
+    }
+  ],
+  "database": {
+    "tables": [
+      {
+        "name": "suppliers",
+        "options": { "timestamps": true, "soft_deletes": false },
+        "columns": [
+          { "name": "id", "type": "id" },
+          { "name": "name", "type": "string", "length": 180 },
+          { "name": "email", "type": "string", "length": 180, "nullable": true },
+          { "name": "phone", "type": "string", "length": 40, "nullable": true }
+        ],
+        "indexes": [],
+        "foreign_keys": []
+      },
+      {
+        "name": "products",
+        "options": { "timestamps": true, "soft_deletes": true },
+        "columns": [
+          { "name": "id", "type": "id" },
+          { "name": "supplier_id", "type": "foreignId", "nullable": true },
+          { "name": "sku", "type": "string", "length": 64, "unique": true },
+          { "name": "name", "type": "string", "length": 255 },
+          { "name": "stock", "type": "integer", "default": 0 },
+          { "name": "price", "type": "decimal", "precision": 12, "scale": 2, "default": 0 }
+        ],
+        "indexes": [],
+        "foreign_keys": [
+          {
+            "column": "supplier_id",
+            "references": { "table": "suppliers", "column": "id" },
+            "on_delete": "set null"
+          }
+        ]
+      }
+    ]
+  },
+  "models": [
+    {
+      "name": "Supplier",
+      "table": "suppliers",
+      "fillable": ["name", "email", "phone"],
+      "relationships": [
+        {
+          "name": "products",
+          "type": "hasMany",
+          "model": "App\\Models\\Product",
+          "foreign_key": "supplier_id"
+        }
+      ]
+    },
+    {
+      "name": "Product",
+      "table": "products",
+      "soft_deletes": true,
+      "fillable": ["supplier_id", "sku", "name", "stock", "price"],
+      "casts": { "price": "decimal:2" },
+      "relationships": [
+        {
+          "name": "supplier",
+          "type": "belongsTo",
+          "model": "App\\Models\\Supplier",
+          "foreign_key": "supplier_id"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,42 @@
+{
+  "$schema": "https://zeleravel.dev/schemas/manifest-v1.json",
+  "id": "section.cta.centered",
+  "name": "CTA Centered",
+  "type": "section",
+  "category": "cta",
+  "version": "1.0.0",
+  "description": "Centered call-to-action banner section",
+  "author": "zeLaravel",
+  "tags": ["section", "cta", "landing"],
+  "compatibility": {
+    "zeleravel": "^1.0.0",
+    "laravel": ">=12.0.0 <14.0.0",
+    "php": "^8.2",
+    "tailwind": "4.x"
+  },
+  "dependencies": {
+    "inventory": [],
+    "packages": [],
+    "capabilities": []
+  },
+  "component": {
+    "framework": "blade",
+    "tag": "x-sections.cta.centered",
+    "variants": ["centered"],
+    "props": {
+      "title": { "type": "string", "default": "Ready to Get Started?" },
+      "description": { "type": "string", "default": "Launch your next Laravel application with a clean foundation." },
+      "buttonText": { "type": "string", "default": "Contact Us" },
+      "buttonHref": { "type": "string", "default": "#contact" }
+    }
+  },
+  "files": [
+    {
+      "source": "files/cta-centered.blade.php",
+      "destination": "resources/views/components/sections/cta/centered.blade.php",
+      "operation": "copy",
+      "group": "sections",
+      "required": true
+    }
+  ]
+}
