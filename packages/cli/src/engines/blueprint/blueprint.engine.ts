@@ -18,6 +18,7 @@ import {
   toTitleCase,
 } from "../../utils/strings.js";
 import { CrudGenerator, type FieldInput } from "../generator/crud.generator.js";
+import { DatabaseEngine } from "../database/database.engine.js";
 import { ThemeEngine } from "../theme/theme.engine.js";
 
 export const LANDING_BLOCK_TYPES = [
@@ -84,6 +85,41 @@ export const BlueprintCrudSchema = z.object({
   api: z.boolean().default(false),
 });
 
+export const BlueprintTableColumnSchema = z.object({
+  name: z.string().min(1),
+  type: z.string().default("string"),
+  nullable: z.boolean().default(false),
+});
+
+export const BlueprintTableSchema = z.object({
+  id: z.string().min(1),
+  name: z.string().min(1),
+  label: z.string().optional(),
+  system: z.boolean().default(false),
+  softDeletes: z.boolean().default(false),
+  columns: z.array(BlueprintTableColumnSchema).default([]),
+});
+
+export const BlueprintRelationSchema = z.object({
+  id: z.string().min(1),
+  fromTable: z.string().min(1),
+  toTable: z.string().min(1),
+  type: z.enum(["hasMany", "hasOne", "belongsToMany"]).default("hasMany"),
+  foreignKey: z.string().optional(),
+  onDelete: z.enum(["cascade", "set null", "restrict"]).default("cascade"),
+});
+
+export const BlueprintWireSchema = z.object({
+  id: z.string().min(1),
+  sourceZone: z.enum(["landing", "database", "admin"]),
+  sourceId: z.string().min(1),
+  targetZone: z.enum(["landing", "database", "admin"]),
+  targetId: z.string().min(1),
+  kind: z.enum(["relation", "data-binding", "admin-manage"]).default("data-binding"),
+  relationType: z.enum(["hasMany", "hasOne", "belongsToMany"]).optional(),
+  label: z.string().optional(),
+});
+
 export const ProjectBlueprintSchema = z.object({
   projectName: z.string().min(1),
   parentDir: z.string().min(1),
@@ -127,9 +163,15 @@ export const ProjectBlueprintSchema = z.object({
     ]),
   }),
   cruds: z.array(BlueprintCrudSchema).default([]),
+  tables: z.array(BlueprintTableSchema).default([]),
+  relations: z.array(BlueprintRelationSchema).default([]),
+  wires: z.array(BlueprintWireSchema).default([]),
 });
 
 export type LandingBlock = z.infer<typeof LandingBlockSchema>;
+export type BlueprintTable = z.infer<typeof BlueprintTableSchema>;
+export type BlueprintRelation = z.infer<typeof BlueprintRelationSchema>;
+export type BlueprintWire = z.infer<typeof BlueprintWireSchema>;
 export type ProjectBlueprint = z.infer<typeof ProjectBlueprintSchema>;
 
 export interface BlueprintBuildResult {
@@ -151,6 +193,7 @@ export class BlueprintEngine {
   private readonly projectManager = new ProjectManager();
   private readonly adapterRegistry = new LaravelAdapterRegistry();
   private readonly crudGenerator = new CrudGenerator();
+  private readonly databaseEngine = new DatabaseEngine();
 
   constructor(private readonly inventoryManager: InventoryManager) {}
 
@@ -349,10 +392,44 @@ export class BlueprintEngine {
         writeProjectFile("routes/zeleravel/admin.php", this.renderAdminRoutesPhp(bp));
       }
 
-      // 8. Generate Custom CRUD Resources requested in Setup Wizard
+      // 8. Generate Custom CRUD Resources (from both explicit bp.cruds & custom visual bp.tables)
       const crudsGenerated: string[] = [];
-      for (const crud of bp.cruds) {
-        onStep?.(`Generating CRUD resource: ${crud.name}...`);
+      const systemTables = new Set(["users", "landing_sections", "articles"]);
+      const existingCrudTables = new Set(
+        bp.cruds.map((c) => toSnakeCase(pluralize(singularize(c.name))))
+      );
+
+      // Promote visual custom tables into full CRUD resources (Model, Migration, Controller, Views, Routes)
+      const mergedCruds = [...bp.cruds];
+      for (const tbl of bp.tables) {
+        const cleanTable = toSnakeCase(tbl.name);
+        if (systemTables.has(cleanTable) || existingCrudTables.has(cleanTable) || tbl.system) {
+          continue;
+        }
+        existingCrudTables.add(cleanTable);
+        const fields =
+          tbl.columns.length > 0
+            ? tbl.columns
+                .filter((c) => !["id", "created_at", "updated_at", "deleted_at"].includes(c.name))
+                .map((c) => ({
+                  name: toSnakeCase(c.name),
+                  type: c.type || "string",
+                  required: !c.nullable,
+                }))
+            : [
+                { name: "name", type: "string", required: true },
+                { name: "description", type: "text", required: false },
+              ];
+        mergedCruds.push({
+          name: toPascalCase(singularize(cleanTable)),
+          fields: fields.length > 0 ? fields : [{ name: "name", type: "string", required: true }],
+          showInAdmin: true,
+          api: false,
+        });
+      }
+
+      for (const crud of mergedCruds) {
+        onStep?.(`Generating CRUD & table: ${crud.name}...`);
         const fields: FieldInput[] = crud.fields.map((f) => ({
           name: toSnakeCase(f.name),
           type: f.type as FieldInput["type"],
@@ -366,6 +443,74 @@ export class BlueprintEngine {
         });
         generatedFiles.push(...res.createdFiles);
         crudsGenerated.push(toPascalCase(singularize(crud.name)));
+      }
+
+      // 8.5. Generate Wired Database Relations (Foreign Keys, Pivot Tables & Bidirectional Eloquent Methods)
+      if (bp.relations.length > 0) {
+        onStep?.(`Generating ${bp.relations.length} database relationship(s) & foreign keys...`);
+        let relIdx = 1;
+        for (const rel of bp.relations) {
+          const fromTable = toSnakeCase(rel.fromTable);
+          const toTable = toSnakeCase(rel.toTable);
+          if (!fromTable || !toTable || fromTable === toTable) continue;
+
+          const fromModel = toPascalCase(singularize(fromTable));
+          const toModel = toPascalCase(singularize(toTable));
+
+          if (rel.type === "belongsToMany") {
+            const sorted = [singularize(fromTable), singularize(toTable)].sort();
+            const pivotTable = `${sorted[0]}_${sorted[1]}`;
+            const fkA = `${singularize(fromTable)}_id`;
+            const fkB = `${singularize(toTable)}_id`;
+            const seq = String(600 + relIdx++).padStart(6, "0");
+
+            writeProjectFile(
+              `database/migrations/2026_01_01_${seq}_create_${pivotTable}_table.php`,
+              this.renderPivotMigrationPhp(pivotTable, fromTable, fkA, toTable, fkB)
+            );
+
+            this.injectModelRelationSafe(targetDir, fromModel, {
+              name: toCamelCase(pluralize(toModel)),
+              type: "belongsToMany",
+              model: `App\\Models\\${toModel}`,
+              pivot_table: pivotTable,
+            });
+            this.injectModelRelationSafe(targetDir, toModel, {
+              name: toCamelCase(pluralize(fromModel)),
+              type: "belongsToMany",
+              model: `App\\Models\\${fromModel}`,
+              pivot_table: pivotTable,
+            });
+          } else {
+            const fk = rel.foreignKey
+              ? toSnakeCase(rel.foreignKey)
+              : `${singularize(fromTable)}_id`;
+            const seq = String(500 + relIdx++).padStart(6, "0");
+
+            writeProjectFile(
+              `database/migrations/2026_01_01_${seq}_add_${fk}_to_${toTable}_table.php`,
+              this.renderAddForeignKeyMigrationPhp(toTable, fk, fromTable, rel.onDelete)
+            );
+
+            const parentMethod =
+              rel.type === "hasOne"
+                ? toCamelCase(toModel)
+                : toCamelCase(pluralize(toModel));
+
+            this.injectModelRelationSafe(targetDir, fromModel, {
+              name: parentMethod,
+              type: rel.type,
+              model: `App\\Models\\${toModel}`,
+              foreign_key: fk,
+            });
+            this.injectModelRelationSafe(targetDir, toModel, {
+              name: toCamelCase(fromModel),
+              type: "belongsTo",
+              model: `App\\Models\\${fromModel}`,
+              foreign_key: fk,
+            });
+          }
+        }
       }
 
       // 9. Generate DatabaseSeeder (Admin user + Landing sections)
@@ -664,7 +809,7 @@ if (is_dir(__DIR__ . '/zeleravel')) {
         `<a href="{{ url('/admin/articles') }}" class="block rounded-lg px-3 py-2 text-slate-700 hover:bg-slate-100 {{ request()->is('admin/articles*') ? 'bg-blue-50 text-blue-700 font-semibold' : '' }}">Articles / News</a>`
       );
     }
-    for (const crud of bp.cruds) {
+    for (const crud of this.getAllAdminCruds(bp)) {
       if (!crud.showInAdmin || crud.api) continue;
       const slug = toKebabCase(pluralize(singularize(crud.name)));
       const label = toTitleCase(pluralize(singularize(crud.name)));
@@ -1044,6 +1189,26 @@ ${entries}
       ? `$latestArticles = class_exists(\\App\\Models\\Article::class) ? \\App\\Models\\Article::latest()->limit(6)->get() : collect();`
       : `$latestArticles = collect();`;
 
+    // Build dynamic wired data queries for any Landing block wired to a DB table
+    const wiredLines: string[] = [];
+    for (const wire of bp.wires) {
+      let blockId: string | null = null;
+      let tableId: string | null = null;
+      if (wire.sourceZone === "landing" && wire.targetZone === "database") {
+        blockId = wire.sourceId;
+        tableId = wire.targetId;
+      } else if (wire.sourceZone === "database" && wire.targetZone === "landing") {
+        blockId = wire.targetId;
+        tableId = wire.sourceId;
+      }
+      if (!blockId || !tableId || tableId === "landing_sections") continue;
+      const cleanTable = toSnakeCase(tableId);
+      const modelClass = `\\App\\Models\\${toPascalCase(singularize(cleanTable))}`;
+      wiredLines.push(
+        `        if (class_exists(${modelClass}::class) && Schema::hasTable('${cleanTable}')) {\n            $wiredData['${escapePhpString(blockId)}'] = ${modelClass}::query()->latest()->limit(12)->get();\n        }`
+      );
+    }
+
     return `<?php
 
 namespace App\\Http\\Controllers;
@@ -1062,7 +1227,10 @@ class LandingPageController extends Controller
 
         ${articlesQuery}
 
-        return view('landing', compact('sections', 'latestArticles'));
+        $wiredData = [];
+${wiredLines.join("\n")}
+
+        return view('landing', compact('sections', 'latestArticles', 'wiredData'));
     }
 }
 `;
@@ -1077,6 +1245,18 @@ class LandingPageController extends Controller
     @php
         $cfg = $section->config ?? [];
         $items = $section->items ?? [];
+        if (isset($wiredData[$section->section_key]) && count($wiredData[$section->section_key]) > 0) {
+            $items = collect($wiredData[$section->section_key])->map(function ($row) {
+                $arr = is_array($row) ? $row : $row->toArray();
+                return [
+                    'title' => $arr['title'] ?? $arr['name'] ?? ('Record #' . ($arr['id'] ?? '')),
+                    'description' => $arr['description'] ?? $arr['content'] ?? ($arr['email'] ?? ''),
+                    'imageUrl' => $arr['image_url'] ?? $arr['image'] ?? '',
+                    'tag' => isset($arr['price']) ? ('$' . $arr['price']) : ($arr['status'] ?? ''),
+                    'value' => (string) ($arr['value'] ?? $arr['price'] ?? ''),
+                ];
+            })->all();
+        }
         $align = $cfg['align'] ?? 'center';
         $overlay = (int) ($cfg['overlayOpacity'] ?? 55);
         $cols = (int) ($cfg['columns'] ?? 3);
@@ -1283,7 +1463,7 @@ class LandingPageController extends Controller
   }
 
   private renderAdminDashboardControllerPhp(bp: ProjectBlueprint): string {
-    const crudStatsLines = bp.cruds
+    const crudStatsLines = this.getAllAdminCruds(bp)
       .map((c) => {
         const model = toPascalCase(singularize(c.name));
         const label = toTitleCase(pluralize(singularize(c.name)));
@@ -1355,7 +1535,7 @@ ${crudStatsLines}
       if (bp.admin.manageUsers) {
         links.push(`<a href="{{ url('/admin/users') }}" class="rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50">Manage Users</a>`);
       }
-      for (const c of bp.cruds) {
+      for (const c of this.getAllAdminCruds(bp)) {
         if (c.api) continue;
         const slug = toKebabCase(pluralize(singularize(c.name)));
         const label = toTitleCase(pluralize(singularize(c.name)));
@@ -1915,6 +2095,131 @@ ${landingSeed}
     }
 }
 `;
+  }
+
+  private getAllAdminCruds(bp: ProjectBlueprint): Array<{ name: string; showInAdmin: boolean; api: boolean }> {
+    const systemTables = new Set(["users", "landing_sections", "articles"]);
+    const seen = new Set<string>();
+    const list: Array<{ name: string; showInAdmin: boolean; api: boolean }> = [];
+
+    for (const c of bp.cruds) {
+      const tbl = toSnakeCase(pluralize(singularize(c.name)));
+      if (seen.has(tbl)) continue;
+      seen.add(tbl);
+      list.push(c);
+    }
+    for (const t of bp.tables) {
+      const tbl = toSnakeCase(t.name);
+      if (systemTables.has(tbl) || t.system || seen.has(tbl)) continue;
+      seen.add(tbl);
+      list.push({
+        name: toPascalCase(singularize(tbl)),
+        showInAdmin: true,
+        api: false,
+      });
+    }
+    return list;
+  }
+
+  private renderAddForeignKeyMigrationPhp(
+    targetTable: string,
+    fkColumn: string,
+    referencedTable: string,
+    onDelete: "cascade" | "set null" | "restrict"
+  ): string {
+    return `<?php
+
+use Illuminate\\Database\\Migrations\\Migration;
+use Illuminate\\Database\\Schema\\Blueprint;
+use Illuminate\\Support\\Facades\\Schema;
+
+return new class extends Migration
+{
+    public function up(): void
+    {
+        if (Schema::hasTable('${targetTable}') && !Schema::hasColumn('${targetTable}', '${fkColumn}')) {
+            Schema::table('${targetTable}', function (Blueprint $table) {
+                $table->foreignId('${fkColumn}')
+                    ->nullable()
+                    ->constrained('${referencedTable}')
+                    ->onDelete('${onDelete}');
+            });
+        }
+    }
+
+    public function down(): void
+    {
+        if (Schema::hasTable('${targetTable}') && Schema::hasColumn('${targetTable}', '${fkColumn}')) {
+            Schema::table('${targetTable}', function (Blueprint $table) {
+                $table->dropConstrainedForeignId('${fkColumn}');
+            });
+        }
+    }
+};
+`;
+  }
+
+  private renderPivotMigrationPhp(
+    pivotTable: string,
+    tableA: string,
+    fkA: string,
+    tableB: string,
+    fkB: string
+  ): string {
+    return `<?php
+
+use Illuminate\\Database\\Migrations\\Migration;
+use Illuminate\\Database\\Schema\\Blueprint;
+use Illuminate\\Support\\Facades\\Schema;
+
+return new class extends Migration
+{
+    public function up(): void
+    {
+        if (!Schema::hasTable('${pivotTable}')) {
+            Schema::create('${pivotTable}', function (Blueprint $table) {
+                $table->id();
+                $table->foreignId('${fkA}')->constrained('${tableA}')->cascadeOnDelete();
+                $table->foreignId('${fkB}')->constrained('${tableB}')->cascadeOnDelete();
+                $table->unique(['${fkA}', '${fkB}']);
+                $table->timestamps();
+            });
+        }
+    }
+
+    public function down(): void
+    {
+        Schema::dropIfExists('${pivotTable}');
+    }
+};
+`;
+  }
+
+  private injectModelRelationSafe(
+    projectRoot: string,
+    modelName: string,
+    rel: {
+      name: string;
+      type: "hasMany" | "hasOne" | "belongsTo" | "belongsToMany";
+      model: string;
+      foreign_key?: string;
+      pivot_table?: string;
+    }
+  ): void {
+    const modelPath = path.join(projectRoot, "app", "Models", `${modelName}.php`);
+    if (!fs.existsSync(modelPath)) return;
+    let php = fs.readFileSync(modelPath, "utf8");
+    const res = this.databaseEngine.injectRelationshipIntoModelPhp(php, rel);
+    php = res.updated;
+
+    // If belongsTo with foreign_key, also add fk to $fillable if not already present
+    if (rel.type === "belongsTo" && rel.foreign_key && !php.includes(`'${rel.foreign_key}'`)) {
+      php = php.replace(
+        /protected \$fillable\s*=\s*\[/,
+        `protected $fillable = [\n        '${rel.foreign_key}',`
+      );
+    }
+    fs.writeFileSync(modelPath, php, "utf8");
   }
 }
 

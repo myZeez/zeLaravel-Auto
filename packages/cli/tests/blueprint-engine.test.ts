@@ -73,6 +73,56 @@ describe("BlueprintEngine — Full-Stack Setup, Landing CMS, Admin & PHP Lint", 
           ],
         },
       ],
+      tables: [
+        {
+          id: "categories",
+          name: "categories",
+          system: false,
+          softDeletes: false,
+          columns: [
+            { name: "id", type: "id", nullable: false },
+            { name: "name", type: "string", nullable: false },
+          ],
+        },
+        {
+          id: "tags",
+          name: "tags",
+          system: false,
+          softDeletes: false,
+          columns: [
+            { name: "id", type: "id", nullable: false },
+            { name: "name", type: "string", nullable: false },
+          ],
+        },
+      ],
+      relations: [
+        {
+          id: "rel-cat-prod",
+          fromTable: "categories",
+          toTable: "products",
+          type: "hasMany",
+          foreignKey: "category_id",
+          onDelete: "cascade",
+        },
+        {
+          id: "rel-prod-tag",
+          fromTable: "products",
+          toTable: "tags",
+          type: "belongsToMany",
+          onDelete: "cascade",
+        },
+      ],
+      wires: [
+        {
+          id: "w-cards-prod",
+          sourceZone: "landing",
+          sourceId: "showcase-cards",
+          targetZone: "database",
+          targetId: "products",
+          kind: "data-binding",
+          label: "Live Products",
+        },
+      ],
     });
 
     const root = res.projectPath;
@@ -92,14 +142,44 @@ describe("BlueprintEngine — Full-Stack Setup, Landing CMS, Admin & PHP Lint", 
     const authPhp = fs.readFileSync(path.join(root, "routes/zeleravel/auth.php"), "utf8");
     expect(authPhp).toContain("->name('login')");
 
-    // 4. Landing CMS + Admin + CRUD files exist
+    // 4. Landing CMS + Admin + CRUD + Wired Tables + Foreign Key + Pivot + Bidirectional Eloquent
     expect(fs.existsSync(path.join(root, "database/migrations/2026_01_01_000100_create_landing_sections_table.php"))).toBe(true);
     expect(fs.existsSync(path.join(root, "app/Models/LandingSection.php"))).toBe(true);
     expect(fs.existsSync(path.join(root, "database/seeders/LandingSectionSeeder.php"))).toBe(true);
     expect(fs.existsSync(path.join(root, "app/Http/Controllers/Admin/LandingManagerController.php"))).toBe(true);
     expect(fs.existsSync(path.join(root, "resources/views/landing.blade.php"))).toBe(true);
     expect(fs.existsSync(path.join(root, "app/Models/Product.php"))).toBe(true);
+    expect(fs.existsSync(path.join(root, "app/Models/Category.php"))).toBe(true);
+    expect(fs.existsSync(path.join(root, "app/Models/Tag.php"))).toBe(true);
     expect(res.crudsGenerated).toContain("Product");
+    expect(res.crudsGenerated).toContain("Category");
+    expect(res.crudsGenerated).toContain("Tag");
+
+    // Verify FK migration & Pivot migration generated
+    expect(
+      res.generatedFiles.some((f) => f.includes("add_category_id_to_products_table.php"))
+    ).toBe(true);
+    expect(
+      res.generatedFiles.some((f) => f.includes("create_product_tag_table.php"))
+    ).toBe(true);
+
+    // Verify bidirectional Eloquent relationships & $fillable updated
+    const catPhp = fs.readFileSync(path.join(root, "app/Models/Category.php"), "utf8");
+    const prodPhp = fs.readFileSync(path.join(root, "app/Models/Product.php"), "utf8");
+    const tagPhp = fs.readFileSync(path.join(root, "app/Models/Tag.php"), "utf8");
+    expect(catPhp).toContain("public function products()");
+    expect(prodPhp).toContain("public function category()");
+    expect(prodPhp).toContain("'category_id'");
+    expect(prodPhp).toContain("public function tags()");
+    expect(tagPhp).toContain("public function products()");
+
+    // Verify wired Landing Page data-binding query generated
+    const landingCtrlPhp = fs.readFileSync(
+      path.join(root, "app/Http/Controllers/LandingPageController.php"),
+      "utf8"
+    );
+    expect(landingCtrlPhp).toContain("$wiredData['showcase-cards']");
+    expect(landingCtrlPhp).toContain("\\App\\Models\\Product::query()");
 
     // 5. Real PHP syntax check (`php -l`) on every generated .php file (excluding .blade.php)
     const phpFiles = res.generatedFiles.filter(
@@ -151,6 +231,9 @@ describe("BlueprintEngine — Full-Stack Setup, Landing CMS, Admin & PHP Lint", 
         widgets: ["kpi-stats", "recent-users"],
       },
       cruds: [],
+      tables: [],
+      relations: [],
+      wires: [],
     });
 
     const webPhp = fs.readFileSync(path.join(res.projectPath, "routes/web.php"), "utf8");

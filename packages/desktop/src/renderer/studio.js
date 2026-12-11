@@ -1,31 +1,28 @@
 const PHOTO_PRESETS = [
-  {
-    label: "Modern Office",
-    url: "https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=1600&q=80",
-  },
-  {
-    label: "Architecture",
-    url: "https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=1600&q=80",
-  },
-  {
-    label: "Analytics",
-    url: "https://images.unsplash.com/photo-1460925895917-afdab827c52f?auto=format&fit=crop&w=1200&q=80",
-  },
-  {
-    label: "Workspace",
-    url: "https://images.unsplash.com/photo-1551288049-bebda4e38f71?auto=format&fit=crop&w=1200&q=80",
-  },
-  {
-    label: "Engineering",
-    url: "https://images.unsplash.com/photo-1555066931-4365d14bab8c?auto=format&fit=crop&w=1200&q=80",
-  },
-  {
-    label: "Nature Peak",
-    url: "https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=1600&q=80",
-  },
+  { label: "Modern Office", url: "https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=1600&q=80" },
+  { label: "Architecture", url: "https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=1600&q=80" },
+  { label: "Analytics", url: "https://images.unsplash.com/photo-1460925895917-afdab827c52f?auto=format&fit=crop&w=1200&q=80" },
+  { label: "Workspace", url: "https://images.unsplash.com/photo-1551288049-bebda4e38f71?auto=format&fit=crop&w=1200&q=80" },
+  { label: "Engineering", url: "https://images.unsplash.com/photo-1555066931-4365d14bab8c?auto=format&fit=crop&w=1200&q=80" },
+  { label: "Nature Peak", url: "https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=1600&q=80" },
 ];
 
-function createBlockTemplate(type) {
+function slugSnake(str) {
+  return String(str || "")
+    .trim()
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "_")
+    .replace(/^_+|_+$/g, "");
+}
+
+function singular(word) {
+  const s = slugSnake(word);
+  if (s.endsWith("ies")) return s.slice(0, -3) + "y";
+  if (s.endsWith("s") && !s.endsWith("ss")) return s.slice(0, -1);
+  return s;
+}
+
+function createLandingBlock(type) {
   const uid = `${type}-${Math.random().toString(36).slice(2, 6)}`;
   switch (type) {
     case "hero-full-image":
@@ -33,15 +30,15 @@ function createBlockTemplate(type) {
         id: uid,
         type,
         visible: true,
-        title: "Build Something Remarkable",
-        subtitle: "Full-image hero section with customizable darkness overlay, alignment, and action buttons.",
+        title: "Build Modern Laravel Apps Faster",
+        subtitle: "Full-image hero section controlled directly from your Admin Dashboard.",
         imageUrl: PHOTO_PRESETS[0].url,
         overlayOpacity: 55,
         align: "center",
         columns: 3,
-        ctaText: "Explore Now",
+        ctaText: "Explore Highlights",
         ctaHref: "#cards",
-        secondaryCtaText: "Admin Login",
+        secondaryCtaText: "Sign In",
         secondaryCtaHref: "/login",
         items: [],
       };
@@ -50,8 +47,8 @@ function createBlockTemplate(type) {
         id: uid,
         type,
         visible: true,
-        title: "Modern Digital Platform",
-        subtitle: "Two-column hero pairing clear messaging with a crisp visual showcase.",
+        title: "Split Visual Hero",
+        subtitle: "Showcase headline and photography side by side.",
         imageUrl: PHOTO_PRESETS[1].url,
         overlayOpacity: 0,
         align: "left",
@@ -67,8 +64,8 @@ function createBlockTemplate(type) {
         id: uid,
         type,
         visible: true,
-        title: "Simple. Fast. Reliable.",
-        subtitle: "Clean minimalist headline section without visual distractions.",
+        title: "Simple. Fast. Modular.",
+        subtitle: "Clean minimalist hero section.",
         imageUrl: "",
         overlayOpacity: 0,
         align: "center",
@@ -84,8 +81,8 @@ function createBlockTemplate(type) {
         id: uid,
         type,
         visible: true,
-        title: "Picture Cards Showcase",
-        subtitle: "Highlight products, services, or visual stories with image cards.",
+        title: "Featured Products & Cards",
+        subtitle: "Wire this block to a Database table (e.g. products) to display live rows!",
         imageUrl: "",
         overlayOpacity: 0,
         align: "left",
@@ -95,9 +92,9 @@ function createBlockTemplate(type) {
         secondaryCtaText: "",
         secondaryCtaHref: "#",
         items: [
-          { title: "Card One", description: "Clean picture card managed directly from Admin.", imageUrl: PHOTO_PRESETS[2].url, tag: "Featured", value: "", linkText: "", linkUrl: "#" },
-          { title: "Card Two", description: "Update titles, photos, and tags anytime.", imageUrl: PHOTO_PRESETS[3].url, tag: "Popular", value: "", linkText: "", linkUrl: "#" },
-          { title: "Card Three", description: "Responsive across desktop and mobile screens.", imageUrl: PHOTO_PRESETS[4].url, tag: "New", value: "", linkText: "", linkUrl: "#" },
+          { title: "Starter Kit", description: "Clean Laravel foundation.", imageUrl: PHOTO_PRESETS[2].url, tag: "Featured", value: "", linkText: "", linkUrl: "#" },
+          { title: "Admin CMS", description: "Edit content live.", imageUrl: PHOTO_PRESETS[3].url, tag: "CMS", value: "", linkText: "", linkUrl: "#" },
+          { title: "DB Relations", description: "Wired foreign keys.", imageUrl: PHOTO_PRESETS[4].url, tag: "SQL", value: "", linkText: "", linkUrl: "#" },
         ],
       };
     case "feature-cards":
@@ -105,8 +102,8 @@ function createBlockTemplate(type) {
         id: uid,
         type,
         visible: true,
-        title: "Core Features",
-        subtitle: "Everything your team needs out of the box.",
+        title: "Core Services",
+        subtitle: "Structured feature grid.",
         imageUrl: "",
         overlayOpacity: 0,
         align: "left",
@@ -116,9 +113,9 @@ function createBlockTemplate(type) {
         secondaryCtaText: "",
         secondaryCtaHref: "#",
         items: [
-          { title: "Authentication Ready", description: "Login, register, and admin protection preconfigured.", imageUrl: "", tag: "", value: "", linkText: "", linkUrl: "#" },
-          { title: "Dynamic Admin CMS", description: "Manage landing page text & images without editing code.", imageUrl: "", tag: "", value: "", linkText: "", linkUrl: "#" },
-          { title: "Instant CRUD", description: "Models, migrations, controllers, and Blade views generated cleanly.", imageUrl: "", tag: "", value: "", linkText: "", linkUrl: "#" },
+          { title: "Authentication", description: "Ready out of the box.", imageUrl: "", tag: "", value: "", linkText: "", linkUrl: "#" },
+          { title: "Dynamic CMS", description: "Admin controls landing page.", imageUrl: "", tag: "", value: "", linkText: "", linkUrl: "#" },
+          { title: "Auto Migrations", description: "Tables & foreign keys wired.", imageUrl: "", tag: "", value: "", linkText: "", linkUrl: "#" },
         ],
       };
     case "stats-strip":
@@ -126,7 +123,7 @@ function createBlockTemplate(type) {
         id: uid,
         type,
         visible: true,
-        title: "Impact by the Numbers",
+        title: "Metrics",
         subtitle: "",
         imageUrl: "",
         overlayOpacity: 0,
@@ -137,10 +134,10 @@ function createBlockTemplate(type) {
         secondaryCtaText: "",
         secondaryCtaHref: "#",
         items: [
-          { title: "Active Users", value: "12,400+", description: "Active Users", imageUrl: "", tag: "", linkText: "", linkUrl: "#" },
-          { title: "Projects Built", value: "480+", description: "Projects Built", imageUrl: "", tag: "", linkText: "", linkUrl: "#" },
+          { title: "Users", value: "10K+", description: "Active Users", imageUrl: "", tag: "", linkText: "", linkUrl: "#" },
           { title: "Uptime", value: "99.9%", description: "Reliability", imageUrl: "", tag: "", linkText: "", linkUrl: "#" },
-          { title: "Support", value: "24/7", description: "Dedicated Team", imageUrl: "", tag: "", linkText: "", linkUrl: "#" },
+          { title: "Modules", value: "33+", description: "Ready Blocks", imageUrl: "", tag: "", linkText: "", linkUrl: "#" },
+          { title: "Support", value: "24/7", description: "Live Help", imageUrl: "", tag: "", linkText: "", linkUrl: "#" },
         ],
       };
     case "gallery":
@@ -148,7 +145,7 @@ function createBlockTemplate(type) {
         id: uid,
         type,
         visible: true,
-        title: "Visual Gallery",
+        title: "Photo Gallery",
         subtitle: "",
         imageUrl: "",
         overlayOpacity: 0,
@@ -159,8 +156,8 @@ function createBlockTemplate(type) {
         secondaryCtaText: "",
         secondaryCtaHref: "#",
         items: [
-          { title: "Studio View", description: "", imageUrl: PHOTO_PRESETS[0].url, tag: "", value: "", linkText: "", linkUrl: "#" },
-          { title: "Headquarters", description: "", imageUrl: PHOTO_PRESETS[1].url, tag: "", value: "", linkText: "", linkUrl: "#" },
+          { title: "Workspace", description: "", imageUrl: PHOTO_PRESETS[0].url, tag: "", value: "", linkText: "", linkUrl: "#" },
+          { title: "Architecture", description: "", imageUrl: PHOTO_PRESETS[1].url, tag: "", value: "", linkText: "", linkUrl: "#" },
           { title: "Landscape", description: "", imageUrl: PHOTO_PRESETS[5].url, tag: "", value: "", linkText: "", linkUrl: "#" },
         ],
       };
@@ -169,8 +166,8 @@ function createBlockTemplate(type) {
         id: uid,
         type,
         visible: true,
-        title: "Latest News & Updates",
-        subtitle: "Automatically displays published articles from your Admin Dashboard.",
+        title: "Latest News",
+        subtitle: "Displays articles from database.",
         imageUrl: "",
         overlayOpacity: 0,
         align: "left",
@@ -186,13 +183,13 @@ function createBlockTemplate(type) {
         id: uid,
         type: "cta-banner",
         visible: true,
-        title: "Ready to Get Started?",
-        subtitle: "Sign in to your Admin Dashboard to customize content and manage data.",
+        title: "Ready to Launch?",
+        subtitle: "Sign in to Admin Dashboard to manage users, content, and tables.",
         imageUrl: "",
         overlayOpacity: 0,
         align: "center",
         columns: 3,
-        ctaText: "Open Dashboard",
+        ctaText: "Open Admin",
         ctaHref: "/admin",
         secondaryCtaText: "",
         secondaryCtaHref: "#",
@@ -202,38 +199,970 @@ function createBlockTemplate(type) {
 }
 
 export function initProjectStudio({ api, unwrap, showBanner, logActivity, onProjectBuilt, escapeHtml }) {
-  const studio = {
+  const $ = (id) => document.getElementById(id);
+
+  const state = {
     step: 1,
-    blocks: [],
-    selectedBlockId: null,
-    cruds: [],
+    landingBlocks: [],
+    tables: [],
+    adminModules: [],
+    wires: [],
+    relations: [],
+    selection: null, // { kind: 'landing'|'database'|'admin'|'wire', id }
+    dragWire: null, // { sourceZone, sourceId, sourceSide, startX, startY, curX, curY }
     lastBuildResult: null,
   };
 
-  const $ = (id) => document.getElementById(id);
+  function seedDefaultWorkspace() {
+    const hero = createLandingBlock("hero-full-image");
+    hero.id = "hero-main";
+    const cards = createLandingBlock("picture-cards");
+    cards.id = "showcase-cards";
+    const cta = createLandingBlock("cta-banner");
+    cta.id = "cta-bottom";
 
-  function setStep(stepNum) {
-    studio.step = Number(stepNum);
-    document.querySelectorAll("#studio-stepper .step-pill").forEach((pill) => {
-      pill.classList.toggle("active", Number(pill.dataset.step) === studio.step);
-    });
-    document.querySelectorAll(".studio-step").forEach((pane) => {
-      pane.classList.toggle("active", pane.id === `studio-step-${studio.step}`);
-    });
-    if (studio.step === 2) renderCanvasAndInspector();
-    if (studio.step === 3) renderAdminPreview();
-    if (studio.step === 4) renderSummary();
+    state.landingBlocks = [hero, cards, cta];
+
+    state.tables = [
+      {
+        id: "users",
+        name: "users",
+        label: "Users (Auth)",
+        system: true,
+        softDeletes: false,
+        columns: [
+          { name: "id", type: "id", nullable: false },
+          { name: "name", type: "string", nullable: false },
+          { name: "email", type: "string", nullable: false },
+        ],
+      },
+      {
+        id: "landing_sections",
+        name: "landing_sections",
+        label: "Landing CMS Sections",
+        system: true,
+        softDeletes: false,
+        columns: [
+          { name: "id", type: "id", nullable: false },
+          { name: "section_key", type: "string", nullable: false },
+          { name: "title", type: "string", nullable: true },
+          { name: "image_url", type: "string", nullable: true },
+        ],
+      },
+      {
+        id: "categories",
+        name: "categories",
+        label: "Categories",
+        system: false,
+        softDeletes: false,
+        columns: [
+          { name: "id", type: "id", nullable: false },
+          { name: "name", type: "string", nullable: false },
+          { name: "slug", type: "string", nullable: false },
+        ],
+      },
+      {
+        id: "products",
+        name: "products",
+        label: "Products",
+        system: false,
+        softDeletes: false,
+        columns: [
+          { name: "id", type: "id", nullable: false },
+          { name: "name", type: "string", nullable: false },
+          { name: "price", type: "decimal", nullable: false },
+          { name: "description", type: "text", nullable: true },
+        ],
+      },
+    ];
+
+    state.adminModules = [
+      { id: "admin-kpi", type: "kpi-stats", title: "KPI Overview Cards", subtitle: "Live counts for users, CMS, & CRUDs", tableRef: null },
+      { id: "admin-landing", type: "landing-cms", title: "Landing Page CMS", subtitle: "Edit hero photos, cards & visibility", tableRef: "landing_sections" },
+      { id: "admin-users", type: "user-manager", title: "User Management", subtitle: "Add, inspect & delete users", tableRef: "users" },
+      { id: "admin-products", type: "crud-manager", title: "Products CRUD", subtitle: "Manage products table", tableRef: "products" },
+    ];
+
+    state.relations = [
+      {
+        id: "rel-cat-prod",
+        fromTable: "categories",
+        toTable: "products",
+        type: "hasMany",
+        foreignKey: "category_id",
+        onDelete: "cascade",
+      },
+    ];
+
+    state.wires = [
+      { id: "w-hero-cms", sourceZone: "landing", sourceId: "hero-main", targetZone: "database", targetId: "landing_sections", kind: "data-binding", label: "CMS Content" },
+      { id: "w-cards-prod", sourceZone: "landing", sourceId: "showcase-cards", targetZone: "database", targetId: "products", kind: "data-binding", label: "Live Products" },
+      { id: "w-rel-cat-prod", sourceZone: "database", sourceId: "categories", targetZone: "database", targetId: "products", kind: "relation", relationType: "hasMany", relationId: "rel-cat-prod", label: "1:N · category_id" },
+      { id: "w-adm-cms", sourceZone: "database", sourceId: "landing_sections", targetZone: "admin", targetId: "admin-landing", kind: "admin-manage", label: "Admin CMS" },
+      { id: "w-adm-usr", sourceZone: "database", sourceId: "users", targetZone: "admin", targetId: "admin-users", kind: "admin-manage", label: "Manage Users" },
+      { id: "w-adm-prod", sourceZone: "database", sourceId: "products", targetZone: "admin", targetId: "admin-products", kind: "admin-manage", label: "Admin CRUD" },
+    ];
+
+    state.selection = { kind: "landing", id: "hero-main" };
   }
 
+  function setStep(stepNum) {
+    state.step = Number(stepNum);
+    document.querySelectorAll("#studio-stepper .step-pill").forEach((pill) => {
+      pill.classList.toggle("active", Number(pill.dataset.step) === state.step);
+    });
+    document.querySelectorAll(".studio-step").forEach((pane) => {
+      pane.classList.toggle("active", pane.id === `studio-step-${state.step}`);
+    });
+    if (state.step === 2) {
+      renderBoard();
+      requestAnimationFrame(drawWires);
+    }
+    if (state.step === 3) renderSummary();
+  }
+
+  /* Helper: Find or auto-create a backing DB table for a Landing or Admin component
+     so dragging a cable directly between TWO COMPONENTS automatically produces a DB Table Relation! */
+  function ensureTableForComponent(zone, compId) {
+    if (zone === "database") return compId;
+
+    // 1. Check if this component is already wired to a DB table
+    const existingWire = state.wires.find(
+      (w) =>
+        (w.sourceZone === zone && w.sourceId === compId && w.targetZone === "database") ||
+        (w.targetZone === zone && w.targetId === compId && w.sourceZone === "database")
+    );
+    if (existingWire) {
+      return existingWire.sourceZone === "database"
+        ? existingWire.sourceId
+        : existingWire.targetId;
+    }
+
+    // 2. Check Admin module's tableRef
+    if (zone === "admin") {
+      const mod = state.adminModules.find((m) => m.id === compId);
+      if (mod?.tableRef && state.tables.some((t) => t.id === mod.tableRef)) {
+        return mod.tableRef;
+      }
+      const newTableName = slugSnake(mod?.title || compId).replace(/_(manager|crud|cms)$/g, "") || "items";
+      const plural = newTableName.endsWith("s") ? newTableName : `${newTableName}s`;
+      ensureTableExists(plural, mod?.title || plural);
+      if (mod) mod.tableRef = plural;
+      addWireUnique({
+        sourceZone: "database",
+        sourceId: plural,
+        targetZone: "admin",
+        targetId: compId,
+        kind: "admin-manage",
+        label: "Admin CRUD",
+      });
+      return plural;
+    }
+
+    // 3. Landing component -> create a clean backing table & wire it
+    const block = state.landingBlocks.find((b) => b.id === compId);
+    const base = slugSnake(block?.title || block?.type || compId).split("_").slice(0, 2).join("_") || "items";
+    const plural = base.endsWith("s") ? base : `${base}s`;
+    ensureTableExists(plural, block?.title || plural);
+    addWireUnique({
+      sourceZone: "landing",
+      sourceId: compId,
+      targetZone: "database",
+      targetId: plural,
+      kind: "data-binding",
+      label: `Live ${plural}`,
+    });
+    return plural;
+  }
+
+  function ensureTableExists(tableName, label) {
+    const clean = slugSnake(tableName);
+    if (state.tables.some((t) => t.id === clean)) return clean;
+    state.tables.push({
+      id: clean,
+      name: clean,
+      label: label || clean,
+      system: false,
+      softDeletes: false,
+      columns: [
+        { name: "id", type: "id", nullable: false },
+        { name: "title", type: "string", nullable: false },
+        { name: "description", type: "text", nullable: true },
+        { name: "image_url", type: "string", nullable: true },
+      ],
+    });
+    return clean;
+  }
+
+  function addWireUnique(wireInput) {
+    const exists = state.wires.some(
+      (w) =>
+        (w.sourceZone === wireInput.sourceZone &&
+          w.sourceId === wireInput.sourceId &&
+          w.targetZone === wireInput.targetZone &&
+          w.targetId === wireInput.targetId) ||
+        (w.sourceZone === wireInput.targetZone &&
+          w.sourceId === wireInput.targetId &&
+          w.targetZone === wireInput.sourceZone &&
+          w.targetId === wireInput.sourceId)
+    );
+    if (exists) return null;
+    const wire = { id: `w-${Math.random().toString(36).slice(2, 8)}`, ...wireInput };
+    state.wires.push(wire);
+    return wire;
+  }
+
+  function createDatabaseRelation(fromTable, toTable, type = "hasMany") {
+    if (fromTable === toTable) {
+      showBanner("Cannot create a self-relation on the same table.", "warn");
+      return;
+    }
+    const existing = state.relations.find(
+      (r) =>
+        (r.fromTable === fromTable && r.toTable === toTable) ||
+        (r.fromTable === toTable && r.toTable === fromTable)
+    );
+    if (existing) {
+      showBanner(`Relation between "${fromTable}" and "${toTable}" already exists.`, "warn");
+      return;
+    }
+
+    const fk = `${singular(fromTable)}_id`;
+    const rel = {
+      id: `rel-${Math.random().toString(36).slice(2, 8)}`,
+      fromTable,
+      toTable,
+      type,
+      foreignKey: fk,
+      onDelete: "cascade",
+    };
+    state.relations.push(rel);
+
+    const label =
+      type === "belongsToMany"
+        ? `N:M · pivot`
+        : type === "hasOne"
+          ? `1:1 · ${fk}`
+          : `1:N · ${fk}`;
+
+    const wire = addWireUnique({
+      sourceZone: "database",
+      sourceId: fromTable,
+      targetZone: "database",
+      targetId: toTable,
+      kind: "relation",
+      relationType: type,
+      relationId: rel.id,
+      label,
+    });
+
+    if (wire) {
+      state.selection = { kind: "wire", id: wire.id };
+    }
+    showBanner(
+      `Created DB Relation: ${fromTable} (${type}) -> ${toTable} (FK: ${fk}). Click the amber cable badge to adjust.`,
+      "success"
+    );
+  }
+
+  function connectEndpoints(srcZone, srcId, tgtZone, tgtId) {
+    if (srcZone === tgtZone && srcId === tgtId) return;
+
+    // 1. Database Table <-> Database Table => Direct Foreign Key / Pivot Relation!
+    if (srcZone === "database" && tgtZone === "database") {
+      createDatabaseRelation(srcId, tgtId, "hasMany");
+      renderBoard();
+      return;
+    }
+
+    // 2. Landing Block <-> Database Table => Live Data Binding!
+    if (
+      (srcZone === "landing" && tgtZone === "database") ||
+      (srcZone === "database" && tgtZone === "landing")
+    ) {
+      const landingId = srcZone === "landing" ? srcId : tgtId;
+      const tableId = srcZone === "database" ? srcId : tgtId;
+      const wire = addWireUnique({
+        sourceZone: "landing",
+        sourceId: landingId,
+        targetZone: "database",
+        targetId: tableId,
+        kind: "data-binding",
+        label: `Live ${tableId}`,
+      });
+      if (wire) {
+        state.selection = { kind: "wire", id: wire.id };
+        showBanner(`Wired Landing component "${landingId}" -> DB table "${tableId}" (live query).`, "success");
+      }
+      renderBoard();
+      return;
+    }
+
+    // 3. Admin Module <-> Database Table => Admin CRUD Management!
+    if (
+      (srcZone === "admin" && tgtZone === "database") ||
+      (srcZone === "database" && tgtZone === "admin")
+    ) {
+      const adminId = srcZone === "admin" ? srcId : tgtId;
+      const tableId = srcZone === "database" ? srcId : tgtId;
+      const mod = state.adminModules.find((m) => m.id === adminId);
+      if (mod && !mod.tableRef) mod.tableRef = tableId;
+      const wire = addWireUnique({
+        sourceZone: "database",
+        sourceId: tableId,
+        targetZone: "admin",
+        targetId: adminId,
+        kind: "admin-manage",
+        label: "Admin CRUD",
+      });
+      if (wire) {
+        state.selection = { kind: "wire", id: wire.id };
+        showBanner(`Connected Admin module "${mod?.title || adminId}" <-> table "${tableId}".`, "success");
+      }
+      renderBoard();
+      return;
+    }
+
+    // 4. Component <-> Component (Landing<->Admin, Landing<->Landing, Admin<->Admin)
+    //    Automatically resolves/creates tables for both components and builds a Database Relation between them!
+    const tableA = ensureTableForComponent(srcZone, srcId);
+    const tableB = ensureTableForComponent(tgtZone, tgtId);
+    if (tableA === tableB) {
+      showBanner(`Both components already share table "${tableA}".`, "success");
+    } else {
+      createDatabaseRelation(tableA, tableB, "hasMany");
+    }
+    renderBoard();
+  }
+
+  function removeWire(wireId) {
+    const idx = state.wires.findIndex((w) => w.id === wireId);
+    if (idx === -1) return;
+    const [removed] = state.wires.splice(idx, 1);
+    if (removed.relationId) {
+      state.relations = state.relations.filter((r) => r.id !== removed.relationId);
+    }
+    if (state.selection?.kind === "wire" && state.selection.id === wireId) {
+      state.selection = null;
+    }
+    renderBoard();
+  }
+
+  /* Render 3-Column Visual Board */
+  function renderBoard() {
+    renderLandingColumn();
+    renderDatabaseColumn();
+    renderAdminColumn();
+    renderInspector();
+    requestAnimationFrame(drawWires);
+  }
+
+  function renderLandingColumn() {
+    const container = $("zone-landing-nodes");
+    container.innerHTML = "";
+    state.landingBlocks.forEach((b, idx) => {
+      const isSelected = state.selection?.kind === "landing" && state.selection.id === b.id;
+      const card = document.createElement("div");
+      card.className = `node-card ${isSelected ? "selected" : ""}`;
+      card.dataset.nodeZone = "landing";
+      card.dataset.nodeId = b.id;
+
+      let previewHtml = "";
+      if (b.type === "hero-full-image" || b.type === "hero-split") {
+        const bg = b.imageUrl ? `background-image:url('${escapeHtml(b.imageUrl)}')` : "";
+        const ov = (b.overlayOpacity ?? 55) / 100;
+        previewHtml = `
+          <div class="mini-hero-pv" style="${bg}">
+            <div class="ov" style="background:rgba(15,23,42,${b.type === "hero-full-image" ? ov : 0.45})"></div>
+            <div class="cnt">
+              <h4>${escapeHtml(b.title)}</h4>
+              <p>${escapeHtml(b.subtitle).slice(0, 70)}</p>
+            </div>
+          </div>`;
+      } else if (b.type === "picture-cards" || b.type === "gallery") {
+        const pics = (b.items || []).slice(0, 3).map((it) => `
+          <div class="mini-pic-card">
+            ${it.imageUrl ? `<img src="${escapeHtml(it.imageUrl)}" alt="">` : ""}
+            <span>${escapeHtml(it.title)}</span>
+          </div>`).join("");
+        previewHtml = `<div style="font-weight:600;margin-bottom:4px;">${escapeHtml(b.title)}</div><div class="mini-cards-row">${pics}</div>`;
+      } else {
+        previewHtml = `<div style="font-weight:600;">${escapeHtml(b.title)}</div><div class="muted" style="font-size:11px;margin-top:2px;">${escapeHtml(b.subtitle || b.type)}</div>`;
+      }
+
+      card.innerHTML = `
+        <div class="node-card-head">
+          <span class="node-card-title">${escapeHtml(b.type)}</span>
+          <div class="node-mini-actions">
+            <button type="button" data-l-act="up" data-idx="${idx}" title="Move up">&uarr;</button>
+            <button type="button" data-l-act="down" data-idx="${idx}" title="Move down">&darr;</button>
+            <button type="button" data-l-act="del" data-idx="${idx}" title="Remove">&times;</button>
+          </div>
+        </div>
+        <div class="node-card-body">${previewHtml}</div>
+        <div class="cable-port port-right" data-port-zone="landing" data-port-id="${escapeHtml(b.id)}" data-port-side="right" title="Drag cable to connect to Database or another Component"></div>
+      `;
+
+      card.addEventListener("click", (e) => {
+        const actBtn = e.target.closest("button[data-l-act]");
+        if (actBtn) {
+          e.stopPropagation();
+          const i = Number(actBtn.dataset.idx);
+          const act = actBtn.dataset.lAct;
+          if (act === "up" && i > 0) {
+            [state.landingBlocks[i - 1], state.landingBlocks[i]] = [state.landingBlocks[i], state.landingBlocks[i - 1]];
+          } else if (act === "down" && i < state.landingBlocks.length - 1) {
+            [state.landingBlocks[i + 1], state.landingBlocks[i]] = [state.landingBlocks[i], state.landingBlocks[i + 1]];
+          } else if (act === "del") {
+            const [rem] = state.landingBlocks.splice(i, 1);
+            state.wires = state.wires.filter((w) => !(w.sourceZone === "landing" && w.sourceId === rem.id) && !(w.targetZone === "landing" && w.targetId === rem.id));
+            if (state.selection?.id === rem.id) state.selection = null;
+          }
+          renderBoard();
+          return;
+        }
+        state.selection = { kind: "landing", id: b.id };
+        renderBoard();
+      });
+
+      container.appendChild(card);
+    });
+  }
+
+  function renderDatabaseColumn() {
+    const container = $("zone-database-nodes");
+    container.innerHTML = "";
+    state.tables.forEach((tbl) => {
+      const isSelected = state.selection?.kind === "database" && state.selection.id === tbl.id;
+      const incomingRels = state.relations.filter((r) => r.toTable === tbl.id && r.type !== "belongsToMany");
+
+      const colsHtml = tbl.columns
+        .map(
+          (c) => `<div class="db-col-row"><span>${escapeHtml(c.name)}</span><span class="db-col-type">${escapeHtml(c.type)}</span></div>`
+        )
+        .join("");
+
+      const fkHtml = incomingRels
+        .map(
+          (r) =>
+            `<div class="db-col-row fk-col"><span>FK ${escapeHtml(r.foreignKey)}</span><span class="db-col-type">&rarr; ${escapeHtml(r.fromTable)}.id</span></div>`
+        )
+        .join("");
+
+      const card = document.createElement("div");
+      card.className = `node-card ${isSelected ? "selected" : ""}`;
+      card.dataset.nodeZone = "database";
+      card.dataset.nodeId = tbl.id;
+      card.innerHTML = `
+        <div class="node-card-head">
+          <span class="node-card-title"><code>${escapeHtml(tbl.name)}</code></span>
+          <div class="node-mini-actions">
+            ${tbl.system ? '<span class="badge" style="font-size:10px;">core</span>' : `<button type="button" data-del-tbl="${escapeHtml(tbl.id)}" title="Delete table">&times;</button>`}
+          </div>
+        </div>
+        <div class="node-card-body">
+          <div class="db-col-list">${colsHtml}${fkHtml}</div>
+        </div>
+        <div class="cable-port port-left port-db" data-port-zone="database" data-port-id="${escapeHtml(tbl.id)}" data-port-side="left" title="Drag cable from/to this table"></div>
+        <div class="cable-port port-right port-db" data-port-zone="database" data-port-id="${escapeHtml(tbl.id)}" data-port-side="right" title="Drag cable to another table or Admin module"></div>
+      `;
+
+      card.addEventListener("click", (e) => {
+        const delBtn = e.target.closest("[data-del-tbl]");
+        if (delBtn) {
+          e.stopPropagation();
+          const tid = delBtn.dataset.delTbl;
+          state.tables = state.tables.filter((t) => t.id !== tid);
+          state.relations = state.relations.filter((r) => r.fromTable !== tid && r.toTable !== tid);
+          state.wires = state.wires.filter((w) => !(w.sourceZone === "database" && w.sourceId === tid) && !(w.targetZone === "database" && w.targetId === tid));
+          if (state.selection?.id === tid) state.selection = null;
+          renderBoard();
+          return;
+        }
+        state.selection = { kind: "database", id: tbl.id };
+        renderBoard();
+      });
+
+      container.appendChild(card);
+    });
+  }
+
+  function renderAdminColumn() {
+    const container = $("zone-admin-nodes");
+    container.innerHTML = "";
+    state.adminModules.forEach((mod, idx) => {
+      const isSelected = state.selection?.kind === "admin" && state.selection.id === mod.id;
+      const card = document.createElement("div");
+      card.className = `node-card ${isSelected ? "selected" : ""}`;
+      card.dataset.nodeZone = "admin";
+      card.dataset.nodeId = mod.id;
+      card.innerHTML = `
+        <div class="node-card-head">
+          <span class="node-card-title">${escapeHtml(mod.title)}</span>
+          <div class="node-mini-actions">
+            <button type="button" data-a-del="${idx}" title="Remove module">&times;</button>
+          </div>
+        </div>
+        <div class="node-card-body">
+          <div class="muted" style="font-size:11.5px;">${escapeHtml(mod.subtitle)}</div>
+          ${mod.tableRef ? `<div style="margin-top:5px;"><span class="badge installed">Table: ${escapeHtml(mod.tableRef)}</span></div>` : ""}
+        </div>
+        <div class="cable-port port-left port-admin" data-port-zone="admin" data-port-id="${escapeHtml(mod.id)}" data-port-side="left" title="Drag cable to Database table or another Component"></div>
+      `;
+
+      card.addEventListener("click", (e) => {
+        const delBtn = e.target.closest("[data-a-del]");
+        if (delBtn) {
+          e.stopPropagation();
+          const [rem] = state.adminModules.splice(Number(delBtn.dataset.aDel), 1);
+          state.wires = state.wires.filter((w) => !(w.sourceZone === "admin" && w.sourceId === rem.id) && !(w.targetZone === "admin" && w.targetId === rem.id));
+          if (state.selection?.id === rem.id) state.selection = null;
+          renderBoard();
+          return;
+        }
+        state.selection = { kind: "admin", id: mod.id };
+        renderBoard();
+      });
+
+      container.appendChild(card);
+    });
+  }
+
+  /* Compute exact port center relative to unified-board */
+  function getPortCenter(zone, id, preferredSide) {
+    const board = $("unified-board");
+    const boardRect = board.getBoundingClientRect();
+    let portEl = board.querySelector(
+      `.cable-port[data-port-zone="${zone}"][data-port-id="${id}"][data-port-side="${preferredSide}"]`
+    );
+    if (!portEl) {
+      portEl = board.querySelector(`.cable-port[data-port-zone="${zone}"][data-port-id="${id}"]`);
+    }
+    if (!portEl) return null;
+    const r = portEl.getBoundingClientRect();
+    return {
+      x: r.left - boardRect.left + r.width / 2,
+      y: r.top - boardRect.top + r.height / 2,
+    };
+  }
+
+  function bezierPath(x1, y1, x2, y2, loopSameColumn = false) {
+    if (loopSameColumn) {
+      // Smooth outward arc for Table <-> Table relations in center column
+      const arcOffset = Math.max(58, Math.abs(y2 - y1) * 0.32);
+      const midX = Math.max(x1, x2) + arcOffset;
+      return {
+        d: `M ${x1} ${y1} C ${midX} ${y1}, ${midX} ${y2}, ${x2} ${y2}`,
+        midX: x1 + arcOffset * 0.72,
+        midY: (y1 + y2) / 2,
+      };
+    }
+    const dx = Math.max(48, Math.abs(x2 - x1) * 0.45);
+    const c1x = x1 < x2 ? x1 + dx : x1 - dx;
+    const c2x = x1 < x2 ? x2 - dx : x2 + dx;
+    return {
+      d: `M ${x1} ${y1} C ${c1x} ${y1}, ${c2x} ${y2}, ${x2} ${y2}`,
+      midX: (x1 + x2) / 2,
+      midY: (y1 + y2) / 2,
+    };
+  }
+
+  function drawWires() {
+    const svg = $("wire-svg");
+    const labelsLayer = $("wire-labels-layer");
+    const board = $("unified-board");
+    if (!svg || !board) return;
+
+    svg.setAttribute("width", String(board.scrollWidth));
+    svg.setAttribute("height", String(board.scrollHeight));
+    svg.innerHTML = "";
+    labelsLayer.innerHTML = "";
+
+    for (const w of state.wires) {
+      let srcSide = "right";
+      let tgtSide = "left";
+      let sameCol = false;
+
+      if (w.sourceZone === "database" && w.targetZone === "database") {
+        srcSide = "right";
+        tgtSide = "right";
+        sameCol = true;
+      } else if (w.sourceZone === "landing" && w.targetZone === "database") {
+        srcSide = "right";
+        tgtSide = "left";
+      } else if (w.sourceZone === "database" && w.targetZone === "admin") {
+        srcSide = "right";
+        tgtSide = "left";
+      } else if (w.sourceZone === "admin" && w.targetZone === "database") {
+        srcSide = "left";
+        tgtSide = "right";
+      }
+
+      const p1 = getPortCenter(w.sourceZone, w.sourceId, srcSide);
+      const p2 = getPortCenter(w.targetZone, w.targetId, tgtSide);
+      if (!p1 || !p2) continue;
+
+      const { d, midX, midY } = bezierPath(p1.x, p1.y, p2.x, p2.y, sameCol);
+      const isSelected = state.selection?.kind === "wire" && state.selection.id === w.id;
+
+      const pathEl = document.createElementNS("http://www.w3.org/2000/svg", "path");
+      pathEl.setAttribute("d", d);
+      pathEl.setAttribute("class", `wire-path ${w.kind} ${isSelected ? "selected" : ""}`);
+      svg.appendChild(pathEl);
+
+      // Clickable cable pill badge
+      const badge = document.createElement("button");
+      badge.type = "button";
+      badge.className = `wire-badge ${w.kind} ${isSelected ? "selected" : ""}`;
+      badge.style.left = `${midX}px`;
+      badge.style.top = `${midY}px`;
+      badge.textContent = w.label || w.kind;
+      badge.addEventListener("click", (e) => {
+        e.stopPropagation();
+        state.selection = { kind: "wire", id: w.id };
+        renderBoard();
+      });
+      labelsLayer.appendChild(badge);
+    }
+
+    // Live rubber-band cable while user drags
+    if (state.dragWire) {
+      const { startX, startY, curX, curY } = state.dragWire;
+      const { d } = bezierPath(startX, startY, curX, curY, false);
+      const draftPath = document.createElementNS("http://www.w3.org/2000/svg", "path");
+      draftPath.setAttribute("d", d);
+      draftPath.setAttribute("class", "wire-path draft");
+      svg.appendChild(draftPath);
+    }
+  }
+
+  /* Context Inspector Below Board */
+  function renderInspector() {
+    const heading = $("inspector-heading");
+    const sub = $("inspector-subtitle");
+    const body = $("inspector-content");
+    const sel = state.selection;
+
+    if (!sel) {
+      heading.textContent = "Inspector";
+      sub.textContent = "Click any Landing block, Database table, Admin module, or Cable badge to customize it.";
+      body.innerHTML = "";
+      return;
+    }
+
+    if (sel.kind === "wire") {
+      const wire = state.wires.find((w) => w.id === sel.id);
+      if (!wire) { state.selection = null; renderInspector(); return; }
+      const rel = wire.relationId ? state.relations.find((r) => r.id === wire.relationId) : null;
+
+      heading.textContent = `Cable Inspector · ${wire.kind}`;
+      sub.textContent = `${wire.sourceZone}:${wire.sourceId}  ->  ${wire.targetZone}:${wire.targetId}`;
+
+      if (rel) {
+        body.innerHTML = `
+          <label class="field">
+            <span>Relationship Type</span>
+            <select id="ins-rel-type">
+              <option value="hasMany" ${rel.type === "hasMany" ? "selected" : ""}>1 : N (hasMany / belongsTo)</option>
+              <option value="hasOne" ${rel.type === "hasOne" ? "selected" : ""}>1 : 1 (hasOne / belongsTo)</option>
+              <option value="belongsToMany" ${rel.type === "belongsToMany" ? "selected" : ""}>N : M (belongsToMany + Pivot Table)</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>Foreign Key Column</span>
+            <input type="text" id="ins-rel-fk" value="${escapeHtml(rel.foreignKey || "")}" ${rel.type === "belongsToMany" ? "disabled" : ""} />
+          </label>
+          <label class="field">
+            <span>On Delete Behavior</span>
+            <select id="ins-rel-del">
+              <option value="cascade" ${rel.onDelete === "cascade" ? "selected" : ""}>cascade</option>
+              <option value="set null" ${rel.onDelete === "set null" ? "selected" : ""}>set null</option>
+              <option value="restrict" ${rel.onDelete === "restrict" ? "selected" : ""}>restrict</option>
+            </select>
+          </label>
+          <div class="field" style="justify-content:flex-end;">
+            <button type="button" class="btn btn-danger" id="btn-ins-del-wire">Disconnect Cable &amp; Remove Relation</button>
+          </div>
+        `;
+        $("ins-rel-type").addEventListener("change", (e) => {
+          rel.type = e.target.value;
+          wire.relationType = rel.type;
+          wire.label =
+            rel.type === "belongsToMany"
+              ? "N:M · pivot"
+              : rel.type === "hasOne"
+                ? `1:1 · ${rel.foreignKey}`
+                : `1:N · ${rel.foreignKey}`;
+          renderBoard();
+        });
+        $("ins-rel-fk").addEventListener("input", (e) => {
+          rel.foreignKey = slugSnake(e.target.value);
+          wire.label = `${rel.type === "hasOne" ? "1:1" : "1:N"} · ${rel.foreignKey}`;
+          renderBoard();
+        });
+        $("ins-rel-del").addEventListener("change", (e) => {
+          rel.onDelete = e.target.value;
+        });
+      } else {
+        body.innerHTML = `
+          <div class="field">
+            <span>Binding Description</span>
+            <p class="muted" style="margin:0;">${
+              wire.kind === "data-binding"
+                ? `Landing block "${wire.sourceId}" automatically queries live records from table "${wire.targetId}".`
+                : `Admin module "${wire.targetId}" manages table "${wire.sourceId}" in /admin.`
+            }</p>
+          </div>
+          <div class="field" style="justify-content:flex-end;">
+            <button type="button" class="btn btn-danger" id="btn-ins-del-wire">Disconnect Cable</button>
+          </div>
+        `;
+      }
+      $("btn-ins-del-wire").addEventListener("click", () => removeWire(wire.id));
+      return;
+    }
+
+    if (sel.kind === "landing") {
+      const b = state.landingBlocks.find((x) => x.id === sel.id);
+      if (!b) return;
+      heading.textContent = `Landing Component · ${b.type}`;
+      sub.textContent = `ID: ${b.id} — Drag its right ● port to a Database table or another component.`;
+
+      const supportsImg = ["hero-full-image", "hero-split"].includes(b.type);
+      const supportsItems = ["picture-cards", "feature-cards", "stats-strip", "gallery"].includes(b.type);
+
+      body.innerHTML = `
+        <label class="field"><span>Title</span><input type="text" id="ins-l-title" value="${escapeHtml(b.title)}" /></label>
+        <label class="field"><span>Subtitle</span><input type="text" id="ins-l-sub" value="${escapeHtml(b.subtitle)}" /></label>
+        <label class="field">
+          <span>Alignment &amp; Columns</span>
+          <div class="field-row">
+            <select id="ins-l-align"><option value="center" ${b.align === "center" ? "selected" : ""}>Center</option><option value="left" ${b.align === "left" ? "selected" : ""}>Left</option></select>
+            <select id="ins-l-cols">${[1, 2, 3, 4].map((n) => `<option value="${n}" ${b.columns === n ? "selected" : ""}>${n} Col</option>`).join("")}</select>
+          </div>
+        </label>
+        ${
+          supportsImg
+            ? `<div class="field">
+                <span>Hero Photo URL &amp; Overlay (${b.overlayOpacity ?? 55}%)</span>
+                <input type="text" id="ins-l-img" value="${escapeHtml(b.imageUrl || "")}" />
+                <input type="range" id="ins-l-ov" min="0" max="90" value="${b.overlayOpacity ?? 55}" />
+                <div class="preset-photos">${PHOTO_PRESETS.map((p) => `<button type="button" class="preset-photo-btn" data-p-url="${escapeHtml(p.url)}" title="${escapeHtml(p.label)}"><img src="${escapeHtml(p.url)}" alt=""></button>`).join("")}</div>
+              </div>`
+            : ""
+        }
+        ${
+          supportsItems
+            ? `<div class="field" style="grid-column: 1 / -1;">
+                <div class="field-label-row"><span>Cards (${(b.items || []).length})</span><button type="button" class="btn btn-sm btn-outline" id="btn-ins-add-card">+ Add Card</button></div>
+                <div id="ins-cards-grid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px;"></div>
+              </div>`
+            : ""
+        }
+      `;
+
+      $("ins-l-title").addEventListener("input", (e) => { b.title = e.target.value; renderLandingColumn(); requestAnimationFrame(drawWires); });
+      $("ins-l-sub").addEventListener("input", (e) => { b.subtitle = e.target.value; renderLandingColumn(); requestAnimationFrame(drawWires); });
+      $("ins-l-align").addEventListener("change", (e) => { b.align = e.target.value; });
+      $("ins-l-cols").addEventListener("change", (e) => { b.columns = Number(e.target.value); });
+
+      if ($("ins-l-img")) {
+        $("ins-l-img").addEventListener("input", (e) => { b.imageUrl = e.target.value; renderLandingColumn(); requestAnimationFrame(drawWires); });
+        $("ins-l-ov").addEventListener("input", (e) => { b.overlayOpacity = Number(e.target.value); renderLandingColumn(); requestAnimationFrame(drawWires); });
+        body.querySelectorAll("[data-p-url]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            b.imageUrl = btn.dataset.pUrl;
+            $("ins-l-img").value = b.imageUrl;
+            renderLandingColumn();
+            requestAnimationFrame(drawWires);
+          });
+        });
+      }
+
+      if (supportsItems) {
+        const grid = $("ins-cards-grid");
+        (b.items || []).forEach((item, idx) => {
+          const box = document.createElement("div");
+          box.className = "inspector-card-item";
+          box.innerHTML = `
+            <div class="field-label-row"><strong style="font-size:11px;">Card #${idx + 1}</strong><button type="button" class="btn btn-sm btn-ghost" data-del-c="${idx}">&times;</button></div>
+            <input type="text" value="${escapeHtml(item.title)}" placeholder="Title" data-ci="${idx}" data-ck="title" />
+            <input type="text" value="${escapeHtml(item.description)}" placeholder="Description" data-ci="${idx}" data-ck="description" />
+            ${b.type === "picture-cards" || b.type === "gallery" ? `<input type="text" value="${escapeHtml(item.imageUrl || "")}" placeholder="Image URL" data-ci="${idx}" data-ck="imageUrl" />` : ""}
+          `;
+          grid.appendChild(box);
+        });
+        grid.querySelectorAll("input").forEach((inp) => {
+          inp.addEventListener("input", () => {
+            b.items[Number(inp.dataset.ci)][inp.dataset.ck] = inp.value;
+            renderLandingColumn();
+            requestAnimationFrame(drawWires);
+          });
+        });
+        grid.querySelectorAll("[data-del-c]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            b.items.splice(Number(btn.dataset.delC), 1);
+            renderBoard();
+          });
+        });
+        $("btn-ins-add-card").addEventListener("click", () => {
+          b.items.push({
+            title: `Card ${b.items.length + 1}`,
+            description: "Editable card description.",
+            imageUrl: PHOTO_PRESETS[b.items.length % PHOTO_PRESETS.length].url,
+            tag: "New",
+            value: "100+",
+            linkText: "",
+            linkUrl: "#",
+          });
+          renderBoard();
+        });
+      }
+      return;
+    }
+
+    if (sel.kind === "database") {
+      const tbl = state.tables.find((t) => t.id === sel.id);
+      if (!tbl) return;
+      heading.textContent = `Database Table · ${tbl.name}`;
+      sub.textContent = "Drag from this table's ● port to another table to create a Foreign Key relation (1:N / 1:1 / N:M).";
+
+      body.innerHTML = `
+        <div class="field" style="grid-column: 1 / -1;">
+          <div class="field-label-row">
+            <span>Columns (${tbl.columns.length})</span>
+            ${tbl.system ? '<span class="muted" style="font-size:11.5px;">Core table (relations allowed)</span>' : '<button type="button" class="btn btn-sm btn-outline" id="btn-ins-add-col">+ Add Column</button>'}
+          </div>
+          <div id="ins-cols-grid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px;"></div>
+        </div>
+      `;
+
+      const colsGrid = $("ins-cols-grid");
+      tbl.columns.forEach((col, idx) => {
+        const box = document.createElement("div");
+        box.className = "inspector-card-item";
+        box.innerHTML = `
+          <div class="field-row">
+            <input type="text" value="${escapeHtml(col.name)}" ${tbl.system || col.name === "id" ? "disabled" : ""} data-coli="${idx}" data-colk="name" />
+            <select ${tbl.system || col.name === "id" ? "disabled" : ""} data-coli="${idx}" data-colk="type">
+              ${["id", "string", "text", "integer", "decimal", "boolean", "date", "timestamp", "json"].map((t) => `<option value="${t}" ${col.type === t ? "selected" : ""}>${t}</option>`).join("")}
+            </select>
+            ${!tbl.system && col.name !== "id" ? `<button type="button" class="btn btn-sm btn-ghost" data-del-col="${idx}">&times;</button>` : ""}
+          </div>
+        `;
+        colsGrid.appendChild(box);
+      });
+
+      colsGrid.querySelectorAll("input, select").forEach((el) => {
+        el.addEventListener("change", () => {
+          const i = Number(el.dataset.coli);
+          const k = el.dataset.colk;
+          tbl.columns[i][k] = k === "name" ? slugSnake(el.value) : el.value;
+          renderDatabaseColumn();
+          requestAnimationFrame(drawWires);
+        });
+      });
+      colsGrid.querySelectorAll("[data-del-col]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          tbl.columns.splice(Number(btn.dataset.delCol), 1);
+          renderBoard();
+        });
+      });
+      if ($("btn-ins-add-col")) {
+        $("btn-ins-add-col").addEventListener("click", () => {
+          tbl.columns.push({ name: `column_${tbl.columns.length}`, type: "string", nullable: true });
+          renderBoard();
+        });
+      }
+      return;
+    }
+
+    if (sel.kind === "admin") {
+      const mod = state.adminModules.find((m) => m.id === sel.id);
+      if (!mod) return;
+      heading.textContent = `Admin Module · ${mod.title}`;
+      sub.textContent = "Drag its left ● port to any Database table or Landing component to connect.";
+      body.innerHTML = `
+        <label class="field"><span>Module Title</span><input type="text" id="ins-a-title" value="${escapeHtml(mod.title)}" /></label>
+        <label class="field"><span>Description</span><input type="text" id="ins-a-sub" value="${escapeHtml(mod.subtitle)}" /></label>
+      `;
+      $("ins-a-title").addEventListener("input", (e) => { mod.title = e.target.value; renderAdminColumn(); requestAnimationFrame(drawWires); });
+      $("ins-a-sub").addEventListener("input", (e) => { mod.subtitle = e.target.value; renderAdminColumn(); requestAnimationFrame(drawWires); });
+    }
+  }
+
+  /* Pointer Drag-and-Drop Cable Wiring */
+  const board = $("unified-board");
+  board.addEventListener("pointerdown", (e) => {
+    const port = e.target.closest(".cable-port");
+    if (!port) return;
+    e.preventDefault();
+    e.stopPropagation();
+
+    const boardRect = board.getBoundingClientRect();
+    const r = port.getBoundingClientRect();
+    state.dragWire = {
+      sourceZone: port.dataset.portZone,
+      sourceId: port.dataset.portId,
+      sourceSide: port.dataset.portSide,
+      startX: r.left - boardRect.left + r.width / 2,
+      startY: r.top - boardRect.top + r.height / 2,
+      curX: e.clientX - boardRect.left,
+      curY: e.clientY - boardRect.top,
+    };
+    board.classList.add("board-dragging");
+    drawWires();
+  });
+
+  window.addEventListener("pointermove", (e) => {
+    if (!state.dragWire) return;
+    const boardRect = board.getBoundingClientRect();
+    state.dragWire.curX = e.clientX - boardRect.left;
+    state.dragWire.curY = e.clientY - boardRect.top;
+
+    board.querySelectorAll(".node-card.drop-hover").forEach((el) => el.classList.remove("drop-hover"));
+    const under = document.elementFromPoint(e.clientX, e.clientY);
+    const targetCard = under?.closest?.(".node-card");
+    if (targetCard) targetCard.classList.add("drop-hover");
+
+    drawWires();
+  });
+
+  window.addEventListener("pointerup", (e) => {
+    if (!state.dragWire) return;
+    const drag = state.dragWire;
+    state.dragWire = null;
+    board.classList.remove("board-dragging");
+    board.querySelectorAll(".node-card.drop-hover").forEach((el) => el.classList.remove("drop-hover"));
+
+    const under = document.elementFromPoint(e.clientX, e.clientY);
+    const targetPort = under?.closest?.(".cable-port");
+    const targetCard = under?.closest?.(".node-card");
+
+    if (targetPort) {
+      connectEndpoints(drag.sourceZone, drag.sourceId, targetPort.dataset.portZone, targetPort.dataset.portId);
+    } else if (targetCard) {
+      connectEndpoints(drag.sourceZone, drag.sourceId, targetCard.dataset.nodeZone, targetCard.dataset.nodeId);
+    } else {
+      drawWires();
+    }
+  });
+
+  window.addEventListener("resize", () => {
+    if (state.step === 2) requestAnimationFrame(drawWires);
+  });
+
+  /* Build Final Blueprint Payload */
   function collectBlueprint() {
     const projectName = $("st-project-name").value.trim() || "my-laravel-portal";
     const siteTitle = $("st-site-title").value.trim() || projectName;
     const parentDir = $("st-parent-dir").value.trim();
     const entryRadio = document.querySelector('input[name="st-entry"]:checked');
     const entryPoint = entryRadio ? entryRadio.value : "landing";
-    const widgets = Array.from(
-      document.querySelectorAll("#st-admin-widgets input:checked")
-    ).map((el) => el.value);
+
+    const hasAdminLanding = state.adminModules.some((m) => m.type === "landing-cms");
+    const hasAdminUsers = state.adminModules.some((m) => m.type === "user-manager");
+    const hasAdminArticles = state.adminModules.some((m) => m.type === "article-manager") || state.tables.some((t) => t.id === "articles");
 
     return {
       projectName,
@@ -247,7 +1176,7 @@ export function initProjectStudio({ api, unwrap, showBanner, logActivity, onProj
         driver: $("st-db-driver").value,
         host: $("st-db-host").value.trim() || "127.0.0.1",
         port: $("st-db-port").value.trim() || "3306",
-        database: $("st-db-name").value.trim() || projectName.replace(/[^a-zA-Z0-9_]/g, "_"),
+        database: $("st-db-name").value.trim() || slugSnake(projectName),
         username: $("st-db-user").value.trim() || "root",
         password: $("st-db-pass").value,
         createDatabaseIfMissing: $("st-db-create").checked,
@@ -262,501 +1191,51 @@ export function initProjectStudio({ api, unwrap, showBanner, logActivity, onProj
         adminPassword: $("st-admin-pass").value || "password",
       },
       landing: {
-        enabled: $("st-landing-enabled").checked || entryPoint === "landing",
-        blocks: studio.blocks,
+        enabled: state.landingBlocks.length > 0 || entryPoint === "landing",
+        blocks: state.landingBlocks,
       },
       admin: {
-        enabled: $("st-admin-enabled").checked,
-        manageUsers: $("st-admin-users").checked,
-        manageLandingContent: $("st-admin-landing").checked,
-        manageArticles: $("st-admin-articles").checked,
-        widgets: widgets.length ? widgets : ["kpi-stats"],
+        enabled: state.adminModules.length > 0,
+        manageUsers: hasAdminUsers,
+        manageLandingContent: hasAdminLanding,
+        manageArticles: hasAdminArticles,
+        widgets: ["kpi-stats", "quick-actions", "recent-users"],
       },
-      cruds: studio.cruds
-        .filter((c) => c.name.trim())
-        .map((c) => ({
-          name: c.name.trim(),
-          showInAdmin: c.showInAdmin,
-          api: c.api,
-          fields: c.fieldsSpec
-            .split(",")
-            .map((p) => p.trim())
-            .filter(Boolean)
-            .map((part) => {
-              const [n, t = "string", opt] = part.split(":").map((s) => s.trim());
-              return { name: n, type: t, required: opt !== "nullable" };
-            }),
-        })),
+      cruds: [],
+      tables: state.tables,
+      relations: state.relations,
+      wires: state.wires.map(({ id, sourceZone, sourceId, targetZone, targetId, kind, relationType, label }) => ({
+        id,
+        sourceZone,
+        sourceId,
+        targetZone,
+        targetId,
+        kind,
+        relationType,
+        label,
+      })),
     };
-  }
-
-  function renderCanvasAndInspector() {
-    renderCanvas();
-    renderInspector();
-  }
-
-  function renderCanvas() {
-    const canvas = $("figma-canvas");
-    if (studio.blocks.length === 0) {
-      canvas.innerHTML =
-        '<div style="padding:48px;text-align:center;color:#64748b;">Canvas is empty. Click any block in the left palette to add it.</div>';
-      return;
-    }
-
-    canvas.innerHTML = "";
-    studio.blocks.forEach((b, idx) => {
-      const wrap = document.createElement("div");
-      wrap.className = `canvas-block ${studio.selectedBlockId === b.id ? "selected" : ""} ${b.visible ? "" : "hidden-block"}`;
-      wrap.dataset.blockId = b.id;
-
-      const bar = `
-        <div class="canvas-block-bar">
-          <span>${escapeHtml(b.type)}</span>
-          <button type="button" data-act="up" data-idx="${idx}" title="Move Up">&uarr;</button>
-          <button type="button" data-act="down" data-idx="${idx}" title="Move Down">&darr;</button>
-          <button type="button" data-act="dup" data-idx="${idx}" title="Duplicate">Copy</button>
-          <button type="button" data-act="del" data-idx="${idx}" title="Delete">&times;</button>
-        </div>
-      `;
-
-      wrap.innerHTML = bar + renderBlockPreviewHtml(b);
-      wrap.addEventListener("click", (e) => {
-        const btn = e.target.closest("button[data-act]");
-        if (btn) {
-          e.stopPropagation();
-          handleBlockAction(btn.dataset.act, Number(btn.dataset.idx));
-          return;
-        }
-        studio.selectedBlockId = b.id;
-        renderCanvasAndInspector();
-      });
-      canvas.appendChild(wrap);
-    });
-  }
-
-  function renderBlockPreviewHtml(b) {
-    const colsStyle = `grid-template-columns: repeat(${b.columns || 3}, minmax(0, 1fr));`;
-    const alignStyle = `text-align: ${b.align || "center"};`;
-
-    if (b.type === "hero-full-image") {
-      const opacity = (b.overlayOpacity ?? 55) / 100;
-      const bg = b.imageUrl ? `background-image:url('${escapeHtml(b.imageUrl)}')` : "";
-      return `
-        <div class="pv-hero-full" style="${bg}">
-          <div class="pv-hero-overlay" style="background:rgba(15,23,42,${opacity});"></div>
-          <div class="pv-hero-inner" style="${alignStyle}">
-            <h2>${escapeHtml(b.title)}</h2>
-            <p style="${b.align === "center" ? "margin-inline:auto;" : ""}">${escapeHtml(b.subtitle)}</p>
-            ${b.ctaText ? `<span class="pv-cta-btn">${escapeHtml(b.ctaText)}</span>` : ""}
-          </div>
-        </div>`;
-    }
-
-    if (b.type === "hero-split") {
-      return `
-        <div class="pv-section" style="background:#f8fafc;">
-          <div class="pv-grid" style="grid-template-columns:1fr 1fr;align-items:center;margin-top:0;">
-            <div>
-              <h3 style="font-size:20px;">${escapeHtml(b.title)}</h3>
-              <p class="pv-sub">${escapeHtml(b.subtitle)}</p>
-              ${b.ctaText ? `<span class="pv-cta-btn">${escapeHtml(b.ctaText)}</span>` : ""}
-            </div>
-            <div class="pv-card">
-              ${b.imageUrl ? `<img src="${escapeHtml(b.imageUrl)}" style="height:140px;" alt="">` : '<div style="height:140px;display:grid;place-items:center;color:#94a3b8;">Image</div>'}
-            </div>
-          </div>
-        </div>`;
-    }
-
-    if (b.type === "hero-minimal") {
-      return `
-        <div class="pv-section" style="padding:36px 24px;${alignStyle}">
-          <h3 style="font-size:22px;">${escapeHtml(b.title)}</h3>
-          <p class="pv-sub">${escapeHtml(b.subtitle)}</p>
-          ${b.ctaText ? `<span class="pv-cta-btn">${escapeHtml(b.ctaText)}</span>` : ""}
-        </div>`;
-    }
-
-    if (b.type === "picture-cards" || b.type === "gallery") {
-      const cards = (b.items || [])
-        .map(
-          (item) => `
-          <div class="pv-card">
-            ${item.imageUrl ? `<img src="${escapeHtml(item.imageUrl)}" alt="">` : '<div style="height:92px;background:#f1f5f9;display:grid;place-items:center;font-size:11px;color:#94a3b8;">Picture</div>'}
-            <div class="pv-card-body">
-              ${item.tag ? `<span class="pv-tag">${escapeHtml(item.tag)}</span>` : ""}
-              <h4>${escapeHtml(item.title)}</h4>
-              ${item.description ? `<p>${escapeHtml(item.description)}</p>` : ""}
-            </div>
-          </div>`
-        )
-        .join("");
-      return `
-        <div class="pv-section">
-          <h3 style="${alignStyle}">${escapeHtml(b.title)}</h3>
-          ${b.subtitle ? `<p class="pv-sub" style="${alignStyle}">${escapeHtml(b.subtitle)}</p>` : ""}
-          <div class="pv-grid" style="${colsStyle}">${cards}</div>
-        </div>`;
-    }
-
-    if (b.type === "feature-cards") {
-      const cards = (b.items || [])
-        .map(
-          (item) => `
-          <div class="pv-card" style="padding:12px;">
-            <h4 style="margin:0 0 4px;font-size:13px;">${escapeHtml(item.title)}</h4>
-            <p style="margin:0;font-size:11px;color:#64748b;">${escapeHtml(item.description)}</p>
-          </div>`
-        )
-        .join("");
-      return `
-        <div class="pv-section" style="background:#f8fafc;">
-          <h3 style="${alignStyle}">${escapeHtml(b.title)}</h3>
-          <div class="pv-grid" style="${colsStyle}">${cards}</div>
-        </div>`;
-    }
-
-    if (b.type === "stats-strip") {
-      const stats = (b.items || [])
-        .map(
-          (s) => `
-          <div style="text-align:center;">
-            <div style="font-size:20px;font-weight:700;">${escapeHtml(s.value || s.title)}</div>
-            <div style="font-size:11px;color:#cbd5e1;">${escapeHtml(s.description || s.title)}</div>
-          </div>`
-        )
-        .join("");
-      return `
-        <div class="pv-section" style="background:#0f172a;color:#fff;">
-          <div class="pv-grid" style="${colsStyle}margin-top:0;">${stats}</div>
-        </div>`;
-    }
-
-    if (b.type === "latest-news") {
-      return `
-        <div class="pv-section" style="background:#f8fafc;">
-          <h3>${escapeHtml(b.title)}</h3>
-          <p class="pv-sub">Dynamic block — automatically renders articles created in Admin Dashboard.</p>
-          <div class="pv-grid" style="grid-template-columns:repeat(3,1fr);">
-            <div class="pv-card" style="padding:12px;"><div style="font-size:11px;color:#94a3b8;">DB Article #1</div><h4 style="margin:4px 0 0;font-size:12px;">Live from Articles Table</h4></div>
-            <div class="pv-card" style="padding:12px;"><div style="font-size:11px;color:#94a3b8;">DB Article #2</div><h4 style="margin:4px 0 0;font-size:12px;">Managed in Admin</h4></div>
-            <div class="pv-card" style="padding:12px;"><div style="font-size:11px;color:#94a3b8;">DB Article #3</div><h4 style="margin:4px 0 0;font-size:12px;">Auto Paginated</h4></div>
-          </div>
-        </div>`;
-    }
-
-    return `
-      <div class="pv-section" style="text-align:center;">
-        <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:24px;">
-          <h3>${escapeHtml(b.title)}</h3>
-          <p class="pv-sub">${escapeHtml(b.subtitle)}</p>
-          ${b.ctaText ? `<span class="pv-cta-btn">${escapeHtml(b.ctaText)}</span>` : ""}
-        </div>
-      </div>`;
-  }
-
-  function handleBlockAction(action, idx) {
-    if (action === "up" && idx > 0) {
-      [studio.blocks[idx - 1], studio.blocks[idx]] = [studio.blocks[idx], studio.blocks[idx - 1]];
-    } else if (action === "down" && idx < studio.blocks.length - 1) {
-      [studio.blocks[idx + 1], studio.blocks[idx]] = [studio.blocks[idx], studio.blocks[idx + 1]];
-    } else if (action === "dup") {
-      const clone = JSON.parse(JSON.stringify(studio.blocks[idx]));
-      clone.id = `${clone.type}-${Math.random().toString(36).slice(2, 6)}`;
-      studio.blocks.splice(idx + 1, 0, clone);
-      studio.selectedBlockId = clone.id;
-    } else if (action === "del") {
-      const removed = studio.blocks.splice(idx, 1)[0];
-      if (studio.selectedBlockId === removed?.id) {
-        studio.selectedBlockId = studio.blocks[0]?.id || null;
-      }
-    }
-    renderCanvasAndInspector();
-  }
-
-  function renderInspector() {
-    const pane = $("figma-inspector");
-    const block = studio.blocks.find((b) => b.id === studio.selectedBlockId);
-    if (!block) {
-      pane.innerHTML =
-        '<div class="figma-pane-title">Inspector</div><p class="muted" style="font-size:12.5px;">Select a block on the canvas to customize its content, image, overlay, and cards.</p>';
-      return;
-    }
-
-    const supportsImage = ["hero-full-image", "hero-split"].includes(block.type);
-    const supportsOverlay = block.type === "hero-full-image";
-    const supportsItems = ["picture-cards", "feature-cards", "stats-strip", "gallery"].includes(block.type);
-    const supportsCta = ["hero-full-image", "hero-split", "hero-minimal", "cta-banner"].includes(block.type);
-
-    pane.innerHTML = `
-      <div class="figma-pane-title">Inspector · ${escapeHtml(block.type)}</div>
-      <label class="field">
-        <span>Heading / Title</span>
-        <input type="text" id="ins-title" value="${escapeHtml(block.title)}" />
-      </label>
-      <label class="field">
-        <span>Subtitle</span>
-        <input type="text" id="ins-subtitle" value="${escapeHtml(block.subtitle)}" />
-      </label>
-      <div class="field-row">
-        <label class="field">
-          <span>Alignment</span>
-          <select id="ins-align">
-            <option value="center" ${block.align === "center" ? "selected" : ""}>Center</option>
-            <option value="left" ${block.align === "left" ? "selected" : ""}>Left</option>
-          </select>
-        </label>
-        ${
-          supportsItems
-            ? `<label class="field">
-                <span>Columns</span>
-                <select id="ins-cols">
-                  ${[1, 2, 3, 4].map((n) => `<option value="${n}" ${block.columns === n ? "selected" : ""}>${n} Col</option>`).join("")}
-                </select>
-              </label>`
-            : ""
-        }
-      </div>
-      ${
-        supportsImage
-          ? `<label class="field">
-              <span>Background / Hero Image URL</span>
-              <input type="text" id="ins-image" value="${escapeHtml(block.imageUrl || "")}" placeholder="https://..." />
-            </label>
-            <div class="field">
-              <span>Quick Photo Presets</span>
-              <div class="preset-photos">
-                ${PHOTO_PRESETS.map(
-                  (p) =>
-                    `<button type="button" class="preset-photo-btn" data-preset-url="${escapeHtml(p.url)}" title="${escapeHtml(p.label)}"><img src="${escapeHtml(p.url)}" alt="${escapeHtml(p.label)}"></button>`
-                ).join("")}
-              </div>
-            </div>`
-          : ""
-      }
-      ${
-        supportsOverlay
-          ? `<label class="field">
-              <span>Dark Overlay Opacity (${block.overlayOpacity ?? 55}%)</span>
-              <input type="range" id="ins-overlay" min="0" max="90" value="${block.overlayOpacity ?? 55}" />
-            </label>`
-          : ""
-      }
-      ${
-        supportsCta
-          ? `<div class="field-row">
-              <label class="field"><span>Button Text</span><input type="text" id="ins-cta-text" value="${escapeHtml(block.ctaText || "")}" /></label>
-              <label class="field"><span>Button Link</span><input type="text" id="ins-cta-href" value="${escapeHtml(block.ctaHref || "#")}" /></label>
-            </div>`
-          : ""
-      }
-      ${
-        supportsItems
-          ? `<div class="field">
-              <div class="field-label-row">
-                <span>Cards / Items (${(block.items || []).length})</span>
-                <button type="button" class="btn btn-sm btn-outline" id="btn-ins-add-item">+ Add Card</button>
-              </div>
-              <div id="ins-items-list" class="stack-list"></div>
-            </div>`
-          : ""
-      }
-      <label class="inline-check">
-        <input type="checkbox" id="ins-visible" ${block.visible ? "checked" : ""} /> Visible on Landing Page
-      </label>
-    `;
-
-    $("ins-title").addEventListener("input", (e) => { block.title = e.target.value; renderCanvas(); });
-    $("ins-subtitle").addEventListener("input", (e) => { block.subtitle = e.target.value; renderCanvas(); });
-    $("ins-align").addEventListener("change", (e) => { block.align = e.target.value; renderCanvas(); });
-    $("ins-visible").addEventListener("change", (e) => { block.visible = e.target.checked; renderCanvas(); });
-
-    if ($("ins-cols")) {
-      $("ins-cols").addEventListener("change", (e) => { block.columns = Number(e.target.value); renderCanvas(); });
-    }
-    if ($("ins-image")) {
-      $("ins-image").addEventListener("input", (e) => { block.imageUrl = e.target.value; renderCanvas(); });
-      pane.querySelectorAll("[data-preset-url]").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          block.imageUrl = btn.dataset.presetUrl;
-          $("ins-image").value = block.imageUrl;
-          renderCanvas();
-        });
-      });
-    }
-    if ($("ins-overlay")) {
-      $("ins-overlay").addEventListener("input", (e) => {
-        block.overlayOpacity = Number(e.target.value);
-        renderCanvas();
-      });
-    }
-    if ($("ins-cta-text")) {
-      $("ins-cta-text").addEventListener("input", (e) => { block.ctaText = e.target.value; renderCanvas(); });
-      $("ins-cta-href").addEventListener("input", (e) => { block.ctaHref = e.target.value; });
-    }
-
-    if (supportsItems) {
-      const itemsContainer = $("ins-items-list");
-      (block.items || []).forEach((item, idx) => {
-        const box = document.createElement("div");
-        box.className = "inspector-card-item";
-        box.innerHTML = `
-          <div class="field-label-row">
-            <strong style="font-size:11.5px;">Item #${idx + 1}</strong>
-            <button type="button" class="btn btn-sm btn-ghost" data-del-item="${idx}">&times;</button>
-          </div>
-          <input type="text" placeholder="Title" value="${escapeHtml(item.title)}" data-i="${idx}" data-k="title" />
-          ${
-            block.type === "stats-strip"
-              ? `<input type="text" placeholder="Metric Value (e.g. 12,400+)" value="${escapeHtml(item.value || "")}" data-i="${idx}" data-k="value" />`
-              : `<input type="text" placeholder="Description" value="${escapeHtml(item.description || "")}" data-i="${idx}" data-k="description" />`
-          }
-          ${
-            block.type === "picture-cards" || block.type === "gallery"
-              ? `<input type="text" placeholder="Image URL" value="${escapeHtml(item.imageUrl || "")}" data-i="${idx}" data-k="imageUrl" />`
-              : ""
-          }
-          ${
-            block.type === "picture-cards"
-              ? `<input type="text" placeholder="Tag badge" value="${escapeHtml(item.tag || "")}" data-i="${idx}" data-k="tag" />`
-              : ""
-          }
-        `;
-        itemsContainer.appendChild(box);
-      });
-
-      itemsContainer.querySelectorAll("input").forEach((inp) => {
-        inp.addEventListener("input", () => {
-          block.items[Number(inp.dataset.i)][inp.dataset.k] = inp.value;
-          renderCanvas();
-        });
-      });
-
-      itemsContainer.querySelectorAll("[data-del-item]").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          block.items.splice(Number(btn.dataset.delItem), 1);
-          renderCanvasAndInspector();
-        });
-      });
-
-      $("btn-ins-add-item").addEventListener("click", () => {
-        block.items.push({
-          title: `New Card ${block.items.length + 1}`,
-          description: "Card description editable in Admin.",
-          imageUrl: PHOTO_PRESETS[block.items.length % PHOTO_PRESETS.length].url,
-          tag: "New",
-          value: "100+",
-          linkText: "",
-          linkUrl: "#",
-        });
-        renderCanvasAndInspector();
-      });
-    }
-  }
-
-  function renderCrudList() {
-    const container = $("st-crud-list");
-    if (studio.cruds.length === 0) {
-      container.innerHTML = '<p class="muted" style="font-size:12px;">No custom CRUD added yet. Click "+ Add CRUD" if you want initial CRUD modules.</p>';
-      renderAdminPreview();
-      return;
-    }
-
-    container.innerHTML = "";
-    studio.cruds.forEach((c, idx) => {
-      const card = document.createElement("div");
-      card.className = "inspector-card-item";
-      card.innerHTML = `
-        <div class="field-row">
-          <input type="text" placeholder="Resource (e.g. Product)" value="${escapeHtml(c.name)}" data-ci="${idx}" data-ck="name" />
-          <input type="text" placeholder="name:string,price:decimal" value="${escapeHtml(c.fieldsSpec)}" data-ci="${idx}" data-ck="fieldsSpec" />
-          <button type="button" class="btn btn-sm btn-ghost" data-del-crud="${idx}">&times;</button>
-        </div>
-        <div class="field-row" style="font-size:12px;">
-          <label class="inline-check"><input type="checkbox" ${c.showInAdmin ? "checked" : ""} data-ci="${idx}" data-ck="showInAdmin" /> Link in Admin Sidebar</label>
-          <label class="inline-check"><input type="checkbox" ${c.api ? "checked" : ""} data-ci="${idx}" data-ck="api" /> API-only JSON</label>
-        </div>
-      `;
-      container.appendChild(card);
-    });
-
-    container.querySelectorAll("input").forEach((inp) => {
-      inp.addEventListener("input", () => {
-        const i = Number(inp.dataset.ci);
-        const k = inp.dataset.ck;
-        studio.cruds[i][k] = inp.type === "checkbox" ? inp.checked : inp.value;
-        renderAdminPreview();
-      });
-    });
-
-    container.querySelectorAll("[data-del-crud]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        studio.cruds.splice(Number(btn.dataset.delCrud), 1);
-        renderCrudList();
-      });
-    });
-
-    renderAdminPreview();
-  }
-
-  function renderAdminPreview() {
-    const bp = collectBlueprint();
-    const preview = $("st-admin-preview");
-    if (!bp.admin.enabled) {
-      preview.innerHTML =
-        '<div style="grid-column:1/-1;padding:40px;text-align:center;" class="muted">Admin Dashboard is disabled.</div>';
-      return;
-    }
-
-    const nav = ['<div class="admin-pv-link" style="color:var(--primary);">Dashboard Overview</div>'];
-    if (bp.admin.manageLandingContent) nav.push('<div class="admin-pv-link">Landing Page CMS</div>');
-    if (bp.admin.manageUsers) nav.push('<div class="admin-pv-link">User Management</div>');
-    if (bp.admin.manageArticles) nav.push('<div class="admin-pv-link">Articles / News</div>');
-    for (const c of bp.cruds) {
-      if (c.showInAdmin && !c.api) nav.push(`<div class="admin-pv-link">${escapeHtml(c.name)}s</div>`);
-    }
-
-    const kpis = bp.admin.widgets.includes("kpi-stats")
-      ? `<div class="admin-pv-kpis">
-          <div class="admin-pv-kpi">Total Users<strong>1</strong></div>
-          <div class="admin-pv-kpi">Landing Blocks<strong>${bp.landing.blocks.length}</strong></div>
-          ${bp.cruds.map((c) => `<div class="admin-pv-kpi">${escapeHtml(c.name)}s<strong>0</strong></div>`).join("")}
-        </div>`
-      : "";
-
-    const quick = bp.admin.widgets.includes("quick-actions")
-      ? `<div class="admin-pv-kpi"><strong>Quick Actions</strong><span class="muted">Edit Landing Page · Manage Users${bp.cruds.length ? " · Manage CRUDs" : ""}</span></div>`
-      : "";
-
-    const recent = bp.admin.widgets.includes("recent-users")
-      ? `<div class="admin-pv-kpi"><strong>Recent Users</strong><span class="muted">${escapeHtml(bp.auth.adminName)} (${escapeHtml(bp.auth.adminEmail)})</span></div>`
-      : "";
-
-    preview.innerHTML = `
-      <div class="admin-pv-sidebar">
-        <strong style="margin-bottom:6px;">${escapeHtml(bp.siteTitle)}</strong>
-        ${nav.join("")}
-      </div>
-      <div class="admin-pv-main">
-        <strong style="font-size:13px;">Dashboard Overview</strong>
-        ${kpis}
-        ${quick}
-        ${recent}
-      </div>
-    `;
   }
 
   function renderSummary() {
     const bp = collectBlueprint();
+    const relText =
+      bp.relations.length > 0
+        ? bp.relations
+            .map((r) => `${r.fromTable} (${r.type}) -> ${r.toTable}${r.type === "belongsToMany" ? " [pivot]" : ` [${r.foreignKey}]`}`)
+            .join(" · ")
+        : "None";
+
     $("st-summary").innerHTML = `
       <div class="stack-item"><span>Project</span><strong>${escapeHtml(bp.projectName)} (${escapeHtml(bp.siteTitle)})</strong></div>
-      <div class="stack-item"><span>Destination</span><code>${escapeHtml(bp.parentDir || "(Not selected — go back to Step 1)")}</code></div>
+      <div class="stack-item"><span>Destination</span><code>${escapeHtml(bp.parentDir || "(Select folder in Step 1)")}</code></div>
       <div class="stack-item"><span>Entry Route (<code>/</code>)</span><strong>${bp.entryPoint === "landing" ? "Landing Page (/)" : "Login Page (/login)"}</strong></div>
-      <div class="stack-item"><span>Database</span><strong>${escapeHtml(bp.database.driver)} · ${escapeHtml(bp.database.database)} (${bp.database.runMigrations ? "Auto Migrate & Seed" : "Manual Migrate"})</strong></div>
+      <div class="stack-item"><span>Database</span><strong>${escapeHtml(bp.database.driver)} · ${escapeHtml(bp.database.database)}</strong></div>
       <div class="stack-item"><span>Admin Account</span><code>${escapeHtml(bp.auth.adminEmail)} / ${escapeHtml(bp.auth.adminPassword)}</code></div>
-      <div class="stack-item"><span>Landing Canvas Blocks</span><strong>${bp.landing.blocks.length} block(s)</strong></div>
-      <div class="stack-item"><span>Admin Modules</span><strong>${[bp.admin.manageLandingContent && "Landing CMS", bp.admin.manageUsers && "Users", bp.admin.manageArticles && "Articles"].filter(Boolean).join(", ") || "Basic"}</strong></div>
-      <div class="stack-item"><span>Custom CRUDs</span><strong>${bp.cruds.map((c) => c.name).join(", ") || "None"}</strong></div>
+      <div class="stack-item"><span>Landing Blocks</span><strong>${bp.landing.blocks.length} section(s)</strong></div>
+      <div class="stack-item"><span>Database Tables</span><strong>${bp.tables.map((t) => t.name).join(", ")}</strong></div>
+      <div class="stack-item"><span>Wired DB Relations</span><strong>${escapeHtml(relText)}</strong></div>
+      <div class="stack-item"><span>Total Cables</span><strong>${bp.wires.length} active wire(s)</strong></div>
     `;
   }
 
@@ -773,7 +1252,7 @@ export function initProjectStudio({ api, unwrap, showBanner, logActivity, onProj
     btn.disabled = true;
     btn.textContent = "Building Project...";
     $("st-launch-card").classList.add("hidden");
-    logEl.textContent = `[start] Building "${bp.projectName}"...\n`;
+    logEl.textContent = `[start] Building "${bp.projectName}" with ${bp.tables.length} tables & ${bp.relations.length} wired relations...\n`;
 
     const unsub = api.onBlueprintProgress((stepMsg) => {
       logEl.textContent += `[step] ${stepMsg}\n`;
@@ -782,23 +1261,23 @@ export function initProjectStudio({ api, unwrap, showBanner, logActivity, onProj
 
     try {
       const res = unwrap(await api.buildBlueprint(bp));
-      studio.lastBuildResult = res;
+      state.lastBuildResult = res;
       logEl.textContent += `\n[done] Generated ${res.generatedFiles.length} file(s) at ${res.projectPath}\n`;
       if (res.migrationsRan) {
         logEl.textContent += `[db] Migrations & Seeders succeeded!\n`;
       } else if (res.migrationWarning) {
-        logEl.textContent += `[warn] Auto-migrate skipped/warning: ${res.migrationWarning}\n`;
+        logEl.textContent += `[warn] Auto-migrate warning: ${res.migrationWarning}\n`;
       }
       if (res.adminCredentials) {
-        logEl.textContent += `[admin] Email: ${res.adminCredentials.email} | Password: ${res.adminCredentials.password}\n`;
+        logEl.textContent += `[admin] Login: ${res.adminCredentials.email} / ${res.adminCredentials.password}\n`;
       }
 
       $("st-launch-info").textContent = res.adminCredentials
-        ? `Ready at ${res.projectPath} — Admin Login: ${res.adminCredentials.email} / ${res.adminCredentials.password}`
+        ? `Ready at ${res.projectPath} — Admin: ${res.adminCredentials.email} / ${res.adminCredentials.password}`
         : `Ready at ${res.projectPath}`;
       $("st-launch-card").classList.remove("hidden");
-      showBanner(`Project "${res.projectName}" built successfully!`, "success");
-      logActivity(`Built full-stack project "${res.projectName}" (${res.generatedFiles.length} files).`);
+      showBanner(`Project "${res.projectName}" built with all wired relations!`, "success");
+      logActivity(`Built full-stack project "${res.projectName}" (${res.generatedFiles.length} files, ${bp.relations.length} DB relations).`);
       await onProjectBuilt(res.projectPath);
     } catch (err) {
       logEl.textContent += `\n[error] ${err.message}\n`;
@@ -810,23 +1289,14 @@ export function initProjectStudio({ api, unwrap, showBanner, logActivity, onProj
     }
   }
 
-  // Initialize default landing blocks
-  studio.blocks = [
-    createBlockTemplate("hero-full-image"),
-    createBlockTemplate("picture-cards"),
-    createBlockTemplate("stats-strip"),
-    createBlockTemplate("cta-banner"),
-  ];
-  studio.selectedBlockId = studio.blocks[0].id;
+  /* Wire Up All Studio Controls */
+  seedDefaultWorkspace();
 
-  // Auto-sync DB name & site title from project name
   $("st-project-name").addEventListener("input", (e) => {
     const val = e.target.value.trim();
     if (val) {
-      $("st-db-name").value = val.toLowerCase().replace(/[^a-z0-9_]/g, "_");
-      $("st-site-title").value = val
-        .replace(/[-_]+/g, " ")
-        .replace(/\b\w/g, (c) => c.toUpperCase());
+      $("st-db-name").value = slugSnake(val);
+      $("st-site-title").value = val.replace(/[-_]+/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
     }
   });
 
@@ -850,7 +1320,6 @@ export function initProjectStudio({ api, unwrap, showBanner, logActivity, onProj
     if (folder) $("st-parent-dir").value = folder;
   });
 
-  // Step navigation
   document.querySelectorAll("#studio-stepper .step-pill").forEach((pill) => {
     pill.addEventListener("click", () => setStep(pill.dataset.step));
   });
@@ -858,71 +1327,64 @@ export function initProjectStudio({ api, unwrap, showBanner, logActivity, onProj
     btn.addEventListener("click", () => setStep(btn.dataset.gotoStep));
   });
 
-  // Palette buttons
-  document.querySelectorAll("[data-add-block]").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      const b = createBlockTemplate(btn.dataset.addBlock);
-      studio.blocks.push(b);
-      studio.selectedBlockId = b.id;
-      renderCanvasAndInspector();
-    });
+  $("btn-add-landing-node").addEventListener("click", () => {
+    const block = createLandingBlock($("add-landing-select").value);
+    state.landingBlocks.push(block);
+    state.selection = { kind: "landing", id: block.id };
+    renderBoard();
   });
 
-  $("btn-vp-desktop").addEventListener("click", () => {
-    $("figma-canvas").classList.remove("mobile-vp");
-    $("btn-vp-desktop").classList.add("active-vp");
-    $("btn-vp-mobile").classList.remove("active-vp");
-  });
-  $("btn-vp-mobile").addEventListener("click", () => {
-    $("figma-canvas").classList.add("mobile-vp");
-    $("btn-vp-mobile").classList.add("active-vp");
-    $("btn-vp-desktop").classList.remove("active-vp");
-  });
-  $("btn-st-reset-blocks").addEventListener("click", () => {
-    studio.blocks = [
-      createBlockTemplate("hero-full-image"),
-      createBlockTemplate("picture-cards"),
-      createBlockTemplate("stats-strip"),
-      createBlockTemplate("cta-banner"),
-    ];
-    studio.selectedBlockId = studio.blocks[0].id;
-    renderCanvasAndInspector();
+  $("btn-add-table-node").addEventListener("click", () => {
+    const raw = $("new-table-name").value.trim() || `items_${state.tables.length}`;
+    const clean = slugSnake(raw);
+    ensureTableExists(clean, raw);
+    $("new-table-name").value = "";
+    state.selection = { kind: "database", id: clean };
+    renderBoard();
   });
 
-  // Admin & CRUD step bindings
-  ["st-admin-enabled", "st-admin-landing", "st-admin-users", "st-admin-articles"].forEach((id) => {
-    $(id).addEventListener("change", renderAdminPreview);
-  });
-  document.querySelectorAll("#st-admin-widgets input").forEach((cb) => {
-    cb.addEventListener("change", renderAdminPreview);
+  $("btn-add-admin-node").addEventListener("click", () => {
+    const type = $("add-admin-select").value;
+    const id = `admin-${type}-${Math.random().toString(36).slice(2, 5)}`;
+    const presets = {
+      "crud-manager": { title: "Custom CRUD Manager", subtitle: "Wire to any DB table for full CRUD", tableRef: null },
+      "landing-cms": { title: "Landing Page CMS", subtitle: "Edit hero photos & cards", tableRef: "landing_sections" },
+      "user-manager": { title: "User Management", subtitle: "Manage app users", tableRef: "users" },
+      "article-manager": { title: "Articles Manager", subtitle: "Publish news articles", tableRef: "articles" },
+      "kpi-stats": { title: "KPI Stat Cards", subtitle: "Dashboard metric cards", tableRef: null },
+    };
+    const p = presets[type] || presets["crud-manager"];
+    state.adminModules.push({ id, type, ...p });
+    if (type === "article-manager") ensureTableExists("articles", "Articles");
+    state.selection = { kind: "admin", id };
+    renderBoard();
   });
 
-  $("btn-st-add-crud").addEventListener("click", () => {
-    studio.cruds.push({
-      name: studio.cruds.length === 0 ? "Product" : `Item${studio.cruds.length + 1}`,
-      fieldsSpec: "name:string,price:decimal,description:text:nullable",
-      showInAdmin: true,
-      api: false,
-    });
-    renderCrudList();
+  $("btn-st-reset-canvas").addEventListener("click", () => {
+    seedDefaultWorkspace();
+    renderBoard();
+  });
+
+  $("btn-st-clear-wires").addEventListener("click", () => {
+    state.wires = [];
+    state.relations = [];
+    if (state.selection?.kind === "wire") state.selection = null;
+    renderBoard();
   });
 
   $("btn-st-build").addEventListener("click", buildFullBlueprint);
   $("btn-st-open-folder").addEventListener("click", async () => {
-    if (studio.lastBuildResult?.projectPath) {
-      await api.openFolder(studio.lastBuildResult.projectPath);
-    }
+    if (state.lastBuildResult?.projectPath) await api.openFolder(state.lastBuildResult.projectPath);
   });
   $("btn-st-launch-server").addEventListener("click", async () => {
-    if (!studio.lastBuildResult?.projectPath) return;
+    if (!state.lastBuildResult?.projectPath) return;
     try {
-      const s = unwrap(await api.startServer(studio.lastBuildResult.projectPath, 8000));
+      const s = unwrap(await api.startServer(state.lastBuildResult.projectPath, 8000));
       showBanner(`Laravel server running at ${s.url}`, "success");
     } catch (err) {
       showBanner(err.message, "error");
     }
   });
 
-  renderCrudList();
   return { setStep };
 }
