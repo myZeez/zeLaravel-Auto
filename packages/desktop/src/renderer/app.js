@@ -84,6 +84,8 @@ function switchView(viewName) {
   if (viewName === "doctor") runDoctor();
 }
 
+let studioHandle = null;
+
 async function loadProject(dirPath) {
   if (!dirPath) return;
   try {
@@ -93,6 +95,9 @@ async function loadProject(dirPath) {
     localStorage.setItem("ze:lastProject", state.projectPath);
     renderWorkspace();
     await refreshInventory();
+    if (studioHandle) {
+      await studioHandle.loadFromProject(state.projectPath);
+    }
     logActivity(`Loaded Laravel project: ${data.detected.name} (${data.detected.root})`);
   } catch (err) {
     showBanner(err.message, "error");
@@ -672,6 +677,7 @@ async function bootstrap() {
       await loadProject(projectPath);
     },
   });
+  studioHandle = studioApi;
 
   // Open Studio buttons
   const openStudio = () => {

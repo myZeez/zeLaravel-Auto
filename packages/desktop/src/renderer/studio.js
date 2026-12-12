@@ -211,7 +211,15 @@ export function initProjectStudio({ api, unwrap, showBanner, logActivity, onProj
     selection: null, // { kind: 'landing'|'database'|'admin'|'wire', id }
     dragWire: null, // { sourceZone, sourceId, sourceSide, startX, startY, curX, curY }
     lastBuildResult: null,
+    dirty: false,
+    pendingConfirm: null, // { blueprint, isUpdateMode, targetPath }
   };
+
+  function markDirty(isDirty = true) {
+    state.dirty = isDirty;
+    const badge = $("st-dirty-badge");
+    if (badge) badge.classList.toggle("hidden", !isDirty);
+  }
 
   function seedDefaultWorkspace() {
     const hero = createLandingBlock("hero-full-image");
@@ -459,8 +467,9 @@ export function initProjectStudio({ api, unwrap, showBanner, logActivity, onProj
     if (wire) {
       state.selection = { kind: "wire", id: wire.id };
     }
+    markDirty(true);
     showBanner(
-      `Created DB Relation: ${fromTable} (${type}) -> ${toTable} (FK: ${fk}). Click the amber cable badge to adjust.`,
+      `Created DB Relation: ${fromTable} (${type}) -> ${toTable} (FK: ${fk}). Click "Confirm & Apply Changes" when ready.`,
       "success"
     );
   }
@@ -492,6 +501,7 @@ export function initProjectStudio({ api, unwrap, showBanner, logActivity, onProj
       });
       if (wire) {
         state.selection = { kind: "wire", id: wire.id };
+        markDirty(true);
         showBanner(`Wired Landing component "${landingId}" -> DB table "${tableId}" (live query).`, "success");
       }
       renderBoard();
@@ -517,6 +527,7 @@ export function initProjectStudio({ api, unwrap, showBanner, logActivity, onProj
       });
       if (wire) {
         state.selection = { kind: "wire", id: wire.id };
+        markDirty(true);
         showBanner(`Connected Admin module "${mod?.title || adminId}" <-> table "${tableId}".`, "success");
       }
       renderBoard();
@@ -545,6 +556,7 @@ export function initProjectStudio({ api, unwrap, showBanner, logActivity, onProj
     if (state.selection?.kind === "wire" && state.selection.id === wireId) {
       state.selection = null;
     }
+    markDirty(true);
     renderBoard();
   }
 
@@ -1239,7 +1251,7 @@ export function initProjectStudio({ api, unwrap, showBanner, logActivity, onProj
     `;
   }
 
-  async function buildFullBlueprint() {
+  async function openConfirmDialog() {
     const bp = collectBlueprint();
     if (!bp.parentDir) {
       showBanner("Select a destination parent folder in Step 1 first.", "warn");
@@ -1247,12 +1259,80 @@ export function initProjectStudio({ api, unwrap, showBanner, logActivity, onProj
       return;
     }
 
+    let check;
+    try {
+      check = unwrap(await api.checkBlueprintTarget(bp.parentDir, bp.projectName));
+    } catch (err) {
+      showBanner(err.message, "error");
+      return;
+    }
+
+    if (check.exists && !check.isEmpty && !check.isLaravelProject) {
+      showBanner(
+        `Folder "${check.targetPath}" already exists and is not a Laravel project. Choose a different project name.`,
+        "error"
+      );
+      return;
+    }
+
+    const isUpdateMode = Boolean(check.exists && !check.isEmpty && check.isLaravelProject);
+    const finalBp = { ...bp, updateExisting: isUpdateMode };
+    state.pendingConfirm = { blueprint: finalBp, isUpdateMode, targetPath: check.targetPath };
+
+    const titleEl = $("dialog-confirm-bp-title");
+    const bodyEl = $("confirm-bp-body");
+    const proceedBtn = $("btn-confirm-bp-proceed");
+
+    const relSummary =
+      bp.relations.length > 0
+        ? bp.relations
+            .map((r) => `<li><code>${escapeHtml(r.fromTable)}</code> (${escapeHtml(r.type)}) &rarr; <code>${escapeHtml(r.toTable)}</code></li>`)
+            .join("")
+        : "<li>No custom foreign key relations</li>";
+
+    if (isUpdateMode) {
+      titleEl.textContent = `Confirm Update — ${bp.projectName}`;
+      proceedBtn.textContent = "Confirm & Apply Update";
+      bodyEl.innerHTML = `
+        <div class="callout" style="margin-bottom:4px;border-color:var(--primary);">
+          <div>
+            <strong>Update Existing Laravel Project (Safe Incremental Sync)</strong>
+            <p class="muted">Target: <code>${escapeHtml(check.targetPath)}</code><br/>Preserves <code>APP_KEY</code> &amp; existing data, skips duplicate migrations, adds new tables/relations, updates Landing CMS &amp; Admin sidebar.</p>
+          </div>
+        </div>
+        <div><strong>Landing Sections (${bp.landing.blocks.length}):</strong> ${escapeHtml(bp.landing.blocks.map((b) => b.type).join(", "))}</div>
+        <div><strong>Database Tables (${bp.tables.length}):</strong> <code>${escapeHtml(bp.tables.map((t) => t.name).join(", "))}</code></div>
+        <div><strong>Wired Relations (${bp.relations.length}):</strong><ul class="plan-list">${relSummary}</ul></div>
+        <div><strong>Database Sync:</strong> ${bp.database.runMigrations ? "Will run <code>php artisan migrate --force --seed</code> automatically." : "Migrations generated only (run manually)."}</div>
+      `;
+    } else {
+      titleEl.textContent = `Confirm Create New Project — ${bp.projectName}`;
+      proceedBtn.textContent = "Confirm & Create Project";
+      bodyEl.innerHTML = `
+        <div><strong>Destination:</strong> <code>${escapeHtml(check.targetPath)}</code></div>
+        <div><strong>Entry Page (<code>/</code>):</strong> ${bp.entryPoint === "landing" ? "Landing Page (/)" : "Login Page (/login)"}</div>
+        <div><strong>Database:</strong> ${escapeHtml(bp.database.driver)} · <code>${escapeHtml(bp.database.database)}</code></div>
+        <div><strong>Admin Account:</strong> <code>${escapeHtml(bp.auth.adminEmail)}</code></div>
+        <div><strong>Landing Sections (${bp.landing.blocks.length}) &amp; Tables (${bp.tables.length}):</strong> <code>${escapeHtml(bp.tables.map((t) => t.name).join(", "))}</code></div>
+        <div><strong>Wired Relations (${bp.relations.length}):</strong><ul class="plan-list">${relSummary}</ul></div>
+      `;
+    }
+
+    $("dialog-confirm-blueprint").showModal();
+  }
+
+  async function executeConfirmedBlueprint() {
+    if (!state.pendingConfirm) return;
+    const { blueprint: bp, isUpdateMode } = state.pendingConfirm;
+    $("dialog-confirm-blueprint").close("confirmed");
+    setStep(3);
+
     const btn = $("btn-st-build");
     const logEl = $("st-build-log");
     btn.disabled = true;
-    btn.textContent = "Building Project...";
+    btn.textContent = isUpdateMode ? "Applying Update..." : "Building Project...";
     $("st-launch-card").classList.add("hidden");
-    logEl.textContent = `[start] Building "${bp.projectName}" with ${bp.tables.length} tables & ${bp.relations.length} wired relations...\n`;
+    logEl.textContent = `[start] ${isUpdateMode ? "Updating existing" : "Building new"} project "${bp.projectName}" (${bp.landing.blocks.length} sections, ${bp.tables.length} tables, ${bp.relations.length} relations)...\n`;
 
     const unsub = api.onBlueprintProgress((stepMsg) => {
       logEl.textContent += `[step] ${stepMsg}\n`;
@@ -1262,7 +1342,11 @@ export function initProjectStudio({ api, unwrap, showBanner, logActivity, onProj
     try {
       const res = unwrap(await api.buildBlueprint(bp));
       state.lastBuildResult = res;
-      logEl.textContent += `\n[done] Generated ${res.generatedFiles.length} file(s) at ${res.projectPath}\n`;
+      markDirty(false);
+      logEl.textContent += `\n[done] ${res.mode === "updated" ? "Updated" : "Created"} ${res.generatedFiles.length} file(s) at ${res.projectPath}\n`;
+      if (res.skippedExistingMigrations?.length) {
+        logEl.textContent += `[info] Preserved existing migrations: ${res.skippedExistingMigrations.join(", ")}\n`;
+      }
       if (res.migrationsRan) {
         logEl.textContent += `[db] Migrations & Seeders succeeded!\n`;
       } else if (res.migrationWarning) {
@@ -1273,11 +1357,16 @@ export function initProjectStudio({ api, unwrap, showBanner, logActivity, onProj
       }
 
       $("st-launch-info").textContent = res.adminCredentials
-        ? `Ready at ${res.projectPath} — Admin: ${res.adminCredentials.email} / ${res.adminCredentials.password}`
+        ? `${res.mode === "updated" ? "Updated" : "Ready"} at ${res.projectPath} — Admin: ${res.adminCredentials.email} / ${res.adminCredentials.password}`
         : `Ready at ${res.projectPath}`;
       $("st-launch-card").classList.remove("hidden");
-      showBanner(`Project "${res.projectName}" built with all wired relations!`, "success");
-      logActivity(`Built full-stack project "${res.projectName}" (${res.generatedFiles.length} files, ${bp.relations.length} DB relations).`);
+      showBanner(
+        res.mode === "updated"
+          ? `Project "${res.projectName}" updated successfully! Refresh your browser.`
+          : `Project "${res.projectName}" built with all wired relations!`,
+        "success"
+      );
+      logActivity(`${res.mode === "updated" ? "Updated" : "Built"} "${res.projectName}" (${res.generatedFiles.length} files, ${bp.relations.length} DB relations).`);
       await onProjectBuilt(res.projectPath);
     } catch (err) {
       logEl.textContent += `\n[error] ${err.message}\n`;
@@ -1285,7 +1374,69 @@ export function initProjectStudio({ api, unwrap, showBanner, logActivity, onProj
     } finally {
       unsub();
       btn.disabled = false;
-      btn.textContent = "Build Full Project Now";
+      btn.textContent = "Confirm & Build / Update Project";
+      state.pendingConfirm = null;
+    }
+  }
+
+  async function loadFromProject(projectPath) {
+    try {
+      const saved = unwrap(await api.loadBlueprint(projectPath));
+      if (!saved) return false;
+
+      $("st-project-name").value = saved.projectName;
+      $("st-site-title").value = saved.siteTitle || saved.projectName;
+      $("st-parent-dir").value = saved.parentDir;
+      $("st-theme").value = saved.theme || "blue";
+      $("st-install-mode").value = saved.noInstall ? "scaffold" : "composer";
+
+      const entryRadio = document.querySelector(`input[name="st-entry"][value="${saved.entryPoint || "landing"}"]`);
+      if (entryRadio) {
+        entryRadio.checked = true;
+        document.querySelectorAll("#st-entry-group .choice-card").forEach((c) => {
+          c.classList.toggle("selected", c.querySelector("input").checked);
+        });
+      }
+
+      $("st-db-driver").value = saved.database.driver;
+      $("st-db-conn-row").classList.toggle("hidden", saved.database.driver === "sqlite");
+      $("st-db-host").value = saved.database.host;
+      $("st-db-port").value = saved.database.port;
+      $("st-db-name").value = saved.database.database;
+      $("st-db-user").value = saved.database.username;
+      $("st-db-pass").value = saved.database.password;
+      $("st-db-create").checked = Boolean(saved.database.createDatabaseIfMissing);
+      $("st-db-migrate").checked = Boolean(saved.database.runMigrations);
+
+      $("st-auth-enabled").checked = Boolean(saved.auth.enabled);
+      $("st-auth-register").checked = Boolean(saved.auth.allowRegistration);
+      $("st-admin-name").value = saved.auth.adminName;
+      $("st-admin-email").value = saved.auth.adminEmail;
+      $("st-admin-pass").value = saved.auth.adminPassword;
+
+      if (saved.landing?.blocks?.length) state.landingBlocks = saved.landing.blocks;
+      if (saved.tables?.length) state.tables = saved.tables;
+      if (saved.relations) state.relations = saved.relations;
+      if (saved.wires) {
+        state.wires = saved.wires.map((w) => {
+          const matchingRel =
+            w.kind === "relation"
+              ? state.relations.find(
+                  (r) =>
+                    (r.fromTable === w.sourceId && r.toTable === w.targetId) ||
+                    (r.fromTable === w.targetId && r.toTable === w.sourceId)
+                )
+              : null;
+          return { ...w, ...(matchingRel ? { relationId: matchingRel.id } : {}) };
+        });
+      }
+
+      markDirty(false);
+      if (state.step === 2) renderBoard();
+      if (state.step === 3) renderSummary();
+      return true;
+    } catch {
+      return false;
     }
   }
 
@@ -1331,6 +1482,7 @@ export function initProjectStudio({ api, unwrap, showBanner, logActivity, onProj
     const block = createLandingBlock($("add-landing-select").value);
     state.landingBlocks.push(block);
     state.selection = { kind: "landing", id: block.id };
+    markDirty(true);
     renderBoard();
   });
 
@@ -1340,6 +1492,7 @@ export function initProjectStudio({ api, unwrap, showBanner, logActivity, onProj
     ensureTableExists(clean, raw);
     $("new-table-name").value = "";
     state.selection = { kind: "database", id: clean };
+    markDirty(true);
     renderBoard();
   });
 
@@ -1357,11 +1510,13 @@ export function initProjectStudio({ api, unwrap, showBanner, logActivity, onProj
     state.adminModules.push({ id, type, ...p });
     if (type === "article-manager") ensureTableExists("articles", "Articles");
     state.selection = { kind: "admin", id };
+    markDirty(true);
     renderBoard();
   });
 
   $("btn-st-reset-canvas").addEventListener("click", () => {
     seedDefaultWorkspace();
+    markDirty(true);
     renderBoard();
   });
 
@@ -1369,10 +1524,13 @@ export function initProjectStudio({ api, unwrap, showBanner, logActivity, onProj
     state.wires = [];
     state.relations = [];
     if (state.selection?.kind === "wire") state.selection = null;
+    markDirty(true);
     renderBoard();
   });
 
-  $("btn-st-build").addEventListener("click", buildFullBlueprint);
+  $("btn-st-confirm-apply").addEventListener("click", openConfirmDialog);
+  $("btn-st-build").addEventListener("click", openConfirmDialog);
+  $("btn-confirm-bp-proceed").addEventListener("click", executeConfirmedBlueprint);
   $("btn-st-open-folder").addEventListener("click", async () => {
     if (state.lastBuildResult?.projectPath) await api.openFolder(state.lastBuildResult.projectPath);
   });
@@ -1386,5 +1544,5 @@ export function initProjectStudio({ api, unwrap, showBanner, logActivity, onProj
     }
   });
 
-  return { setStep };
+  return { setStep, loadFromProject };
 }

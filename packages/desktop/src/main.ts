@@ -158,6 +158,15 @@ function registerIpcHandlers(): void {
     defaultLandingBlocks: defaultLandingBlocks("My Application"),
   }));
 
+  wrapIpc("blueprint:load", (projectRoot: string) => {
+    const detected = engines.projectManager.requireLaravelProject(projectRoot);
+    return engines.blueprintEngine.loadBlueprint(detected.root);
+  });
+
+  wrapIpc("blueprint:checkTarget", (parentDir: string, projectName: string) => {
+    return engines.blueprintEngine.checkTarget(parentDir, projectName);
+  });
+
   wrapIpc("blueprint:build", async (blueprint: ProjectBlueprint) => {
     return engines.blueprintEngine.build(blueprint, (step) => {
       mainWindow?.webContents.send("blueprint:progress", step);

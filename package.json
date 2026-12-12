@@ -17,6 +17,7 @@
     "desktop:build": "npm run build && npm --workspace=packages/desktop run build",
     "desktop:start": "npm run build && npm --workspace=packages/desktop run start",
     "desktop:win": "npm run build && npm --workspace=packages/desktop run dist:win",
+    "desktop:inno": "npm run build && npm --workspace=packages/desktop run dist:win:inno",
     "desktop:win:installer": "npm run build && npm --workspace=packages/desktop run dist:win:installer",
     "dev": "npm --workspace=packages/cli run dev",
     "test": "npm --workspace=packages/cli run test",

@@ -9,6 +9,9 @@ contextBridge.exposeInMainWorld("zeDesktop", {
   inspectProject: (dirPath) => ipcRenderer.invoke("project:inspect", dirPath),
   initProject: (dirPath) => ipcRenderer.invoke("project:init", dirPath),
   createProject: (payload) => ipcRenderer.invoke("project:create", payload),
+  loadBlueprint: (projectRoot) => ipcRenderer.invoke("blueprint:load", projectRoot),
+  checkBlueprintTarget: (parentDir, projectName) =>
+    ipcRenderer.invoke("blueprint:checkTarget", parentDir, projectName),
   buildBlueprint: (blueprint) => ipcRenderer.invoke("blueprint:build", blueprint),
   onBlueprintProgress: (cb) => {
     const listener = (_e, step) => cb(step);

@@ -166,6 +166,7 @@ export const ProjectBlueprintSchema = z.object({
   tables: z.array(BlueprintTableSchema).default([]),
   relations: z.array(BlueprintRelationSchema).default([]),
   wires: z.array(BlueprintWireSchema).default([]),
+  updateExisting: z.boolean().optional().default(false),
 });
 
 export type LandingBlock = z.infer<typeof LandingBlockSchema>;
@@ -175,6 +176,7 @@ export type BlueprintWire = z.infer<typeof BlueprintWireSchema>;
 export type ProjectBlueprint = z.infer<typeof ProjectBlueprintSchema>;
 
 export interface BlueprintBuildResult {
+  mode: "created" | "updated";
   projectName: string;
   projectPath: string;
   entryPoint: "landing" | "login";
@@ -186,6 +188,7 @@ export interface BlueprintBuildResult {
   adminCredentials?: { email: string; password: string };
   generatedFiles: string[];
   crudsGenerated: string[];
+  skippedExistingMigrations: string[];
 }
 
 export class BlueprintEngine {
@@ -196,6 +199,34 @@ export class BlueprintEngine {
   private readonly databaseEngine = new DatabaseEngine();
 
   constructor(private readonly inventoryManager: InventoryManager) {}
+
+  public loadBlueprint(projectRoot: string): ProjectBlueprint | null {
+    const bpPath = path.join(projectRoot, ".zeleravel", "blueprint.json");
+    if (!fs.existsSync(bpPath)) return null;
+    try {
+      const raw = JSON.parse(fs.readFileSync(bpPath, "utf8"));
+      const parsed = ProjectBlueprintSchema.safeParse(raw);
+      return parsed.success ? parsed.data : null;
+    } catch {
+      return null;
+    }
+  }
+
+  public checkTarget(parentDir: string, projectName: string): {
+    targetPath: string;
+    exists: boolean;
+    isEmpty: boolean;
+    isLaravelProject: boolean;
+    hasBlueprint: boolean;
+  } {
+    const targetPath = path.resolve(parentDir, projectName);
+    const exists = fs.existsSync(targetPath);
+    const isEmpty = !exists || fs.readdirSync(targetPath).length === 0;
+    const isLaravelProject = exists && this.projectManager.isLaravelProject(targetPath);
+    const hasBlueprint =
+      exists && fs.existsSync(path.join(targetPath, ".zeleravel", "blueprint.json"));
+    return { targetPath, exists, isEmpty, isLaravelProject, hasBlueprint };
+  }
 
   public async build(
     rawInput: ProjectBlueprint,
@@ -222,17 +253,29 @@ export class BlueprintEngine {
     const targetDir = path.resolve(bp.parentDir, bp.projectName);
     const adapter = this.adapterRegistry.resolve(bp.laravelVersion);
 
-    if (fs.existsSync(targetDir) && fs.readdirSync(targetDir).length > 0) {
+    const targetExistsNonEmpty =
+      fs.existsSync(targetDir) && fs.readdirSync(targetDir).length > 0;
+    const isUpdateMode = Boolean(bp.updateExisting && targetExistsNonEmpty);
+
+    if (targetExistsNonEmpty && !bp.updateExisting) {
       throw new ZeLaravelError({
         code: "ZL006",
         message: `Target folder "${targetDir}" already exists and is not empty.`,
-        resolution: "Choose another project name or empty destination folder.",
+        resolution: "Confirm Update Mode to apply your new sections, tables, and relations into this existing project, or choose a different project name.",
+      });
+    }
+
+    if (isUpdateMode && !this.projectManager.isLaravelProject(targetDir)) {
+      throw new ZeLaravelError({
+        code: "ZL010",
+        message: `Cannot update "${targetDir}" because it is not a Laravel project.`,
+        resolution: "Select an existing Laravel project folder or use a new folder name.",
       });
     }
 
     onStep?.("Checking PHP & Composer environment...");
     const env = await this.envManager.detect();
-    if (!bp.noInstall && (!env.php.available || !env.composer.available)) {
+    if (!isUpdateMode && !bp.noInstall && (!env.php.available || !env.composer.available)) {
       throw new ZeLaravelError({
         code: "ZL013",
         message: "PHP and Composer are required to install Laravel.",
@@ -242,6 +285,7 @@ export class BlueprintEngine {
 
     const createdFreshDir = !fs.existsSync(targetDir);
     const generatedFiles: string[] = [];
+    const skippedExistingMigrations: string[] = [];
     const writeProjectFile = (relPath: string, content: string): void => {
       const abs = path.join(targetDir, relPath);
       fs.mkdirSync(path.dirname(abs), { recursive: true });
@@ -250,8 +294,10 @@ export class BlueprintEngine {
     };
 
     try {
-      // 1. Create base Laravel project
-      if (bp.noInstall) {
+      // 1. Create base Laravel project (SKIP if updating existing Laravel project!)
+      if (isUpdateMode) {
+        onStep?.(`Updating existing Laravel project at ${targetDir} (preserving existing data & APP_KEY)...`);
+      } else if (bp.noInstall) {
         onStep?.("Scaffolding local Laravel 12 project structure...");
         this.scaffoldMinimalLaravel(targetDir, bp);
       } else {
@@ -316,10 +362,14 @@ export class BlueprintEngine {
         onStep?.("Generating Landing Page & CMS database schema...");
         const blocks = bp.landing.blocks.length > 0 ? bp.landing.blocks : defaultLandingBlocks(siteTitle);
 
-        writeProjectFile(
-          "database/migrations/2026_01_01_000100_create_landing_sections_table.php",
-          this.renderLandingSectionsMigrationPhp()
-        );
+        if (!this.hasMigrationEndingWith(targetDir, "_create_landing_sections_table.php")) {
+          writeProjectFile(
+            "database/migrations/2026_01_01_000100_create_landing_sections_table.php",
+            this.renderLandingSectionsMigrationPhp()
+          );
+        } else {
+          skippedExistingMigrations.push("landing_sections");
+        }
         writeProjectFile("app/Models/LandingSection.php", this.renderLandingSectionModelPhp());
         writeProjectFile(
           "database/seeders/LandingSectionSeeder.php",
@@ -374,10 +424,14 @@ export class BlueprintEngine {
         }
 
         if (bp.admin.manageArticles) {
-          writeProjectFile(
-            "database/migrations/2026_01_01_000110_create_articles_table.php",
-            this.renderArticlesMigrationPhp()
-          );
+          if (!this.hasMigrationEndingWith(targetDir, "_create_articles_table.php")) {
+            writeProjectFile(
+              "database/migrations/2026_01_01_000110_create_articles_table.php",
+              this.renderArticlesMigrationPhp()
+            );
+          } else {
+            skippedExistingMigrations.push("articles");
+          }
           writeProjectFile("app/Models/Article.php", this.renderArticleModelPhp());
           writeProjectFile(
             "app/Http/Controllers/Admin/ArticleController.php",
@@ -464,10 +518,14 @@ export class BlueprintEngine {
             const fkB = `${singularize(toTable)}_id`;
             const seq = String(600 + relIdx++).padStart(6, "0");
 
-            writeProjectFile(
-              `database/migrations/2026_01_01_${seq}_create_${pivotTable}_table.php`,
-              this.renderPivotMigrationPhp(pivotTable, fromTable, fkA, toTable, fkB)
-            );
+            if (!this.hasMigrationEndingWith(targetDir, `_create_${pivotTable}_table.php`)) {
+              writeProjectFile(
+                `database/migrations/2026_01_01_${seq}_create_${pivotTable}_table.php`,
+                this.renderPivotMigrationPhp(pivotTable, fromTable, fkA, toTable, fkB)
+              );
+            } else {
+              skippedExistingMigrations.push(pivotTable);
+            }
 
             this.injectModelRelationSafe(targetDir, fromModel, {
               name: toCamelCase(pluralize(toModel)),
@@ -487,10 +545,14 @@ export class BlueprintEngine {
               : `${singularize(fromTable)}_id`;
             const seq = String(500 + relIdx++).padStart(6, "0");
 
-            writeProjectFile(
-              `database/migrations/2026_01_01_${seq}_add_${fk}_to_${toTable}_table.php`,
-              this.renderAddForeignKeyMigrationPhp(toTable, fk, fromTable, rel.onDelete)
-            );
+            if (!this.hasMigrationEndingWith(targetDir, `_add_${fk}_to_${toTable}_table.php`)) {
+              writeProjectFile(
+                `database/migrations/2026_01_01_${seq}_add_${fk}_to_${toTable}_table.php`,
+                this.renderAddForeignKeyMigrationPhp(toTable, fk, fromTable, rel.onDelete)
+              );
+            } else {
+              skippedExistingMigrations.push(`${toTable}.${fk}`);
+            }
 
             const parentMethod =
               rel.type === "hasOne"
@@ -526,7 +588,7 @@ export class BlueprintEngine {
       let migrationOutput: string | undefined;
       let migrationWarning: string | undefined;
 
-      if (bp.database.runMigrations && !bp.noInstall && env.php.available) {
+      if (bp.database.runMigrations && (!bp.noInstall || isUpdateMode) && env.php.available) {
         try {
           if (bp.database.driver === "sqlite") {
             const sqliteFile = path.join(targetDir, "database", "database.sqlite");
@@ -556,6 +618,7 @@ export class BlueprintEngine {
       }
 
       return {
+        mode: isUpdateMode ? "updated" : "created",
         projectName: bp.projectName,
         projectPath: targetDir,
         entryPoint: bp.entryPoint,
@@ -569,6 +632,7 @@ export class BlueprintEngine {
           : undefined,
         generatedFiles,
         crudsGenerated,
+        skippedExistingMigrations,
       };
     } catch (error) {
       if (createdFreshDir && fs.existsSync(targetDir)) {
@@ -2095,6 +2159,12 @@ ${landingSeed}
     }
 }
 `;
+  }
+
+  private hasMigrationEndingWith(projectRoot: string, suffix: string): boolean {
+    const dir = path.join(projectRoot, "database", "migrations");
+    if (!fs.existsSync(dir)) return false;
+    return fs.readdirSync(dir).some((f) => f.endsWith(suffix));
   }
 
   private getAllAdminCruds(bp: ProjectBlueprint): Array<{ name: string; showInAdmin: boolean; api: boolean }> {

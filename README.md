@@ -197,6 +197,7 @@ Selain CLI terminal, repository ini juga menyediakan **zeLaravel Studio** (`pack
   - **Tengah (Database Schema Graph):** lihat & tambah tabel beserta kolom dan *foreign key*-nya secara visual.
   - **Kanan (Admin Dashboard `/admin`):** atur modul manajemen Admin (*Landing Page CMS*, *User Management*, *Articles*, *KPI Cards*, *CRUD Manager*).
   - **Interactive Drag-and-Drop Cables (SVG Bezier):** tarik kabel antar **2 tabel** atau antar **2 komponen** untuk otomatis membentuk **Relasi Tabel Database** (`1:N hasMany/belongsTo`, `1:1 hasOne`, `N:M belongsToMany` + pivot migration + method Eloquent dua arah), serta tarik kabel **Landing ↔ Database ↔ Admin** untuk data binding dinamis & CRUD otomatis!
+- **Confirm & Incremental Update Mode (Aman untuk Project Existing):** setelah project dibuat atau dibuka kembali, `.zeleravel/blueprint.json` otomatis dimuat ke kanvas. Tambah section, tabel, atau kabel baru kapan saja lalu klik **Confirm & Apply Changes** — dialog konfirmasi akan memastikan update berjalan secara inkremental (menjaga `APP_KEY` & data existing, tidak menduplikasi migration, menambah tabel/relasi baru, lalu langsung `migrate --force --seed`).
 - **1-Klik Server & Browser Launcher:** jalankan `php artisan serve` langsung dari dalam aplikasi untuk membuka `http://127.0.0.1:8000`.
 - Dilengkapi juga dengan **Inventory Store** (33 item + preview *dry-run*), **CRUD & Generators**, **Database & Relations**, **Page Builder**, **Theme Switcher**, dan **Doctor Diagnostics**.
 
@@ -206,17 +207,18 @@ npm install
 npm run desktop:start
 ```
 
-### Build Menjadi File `.exe` Windows (Siap Pakai di Laptop Lain Tanpa Node.js)
+### Build Menjadi Windows Installer (Inno Setup `.exe`) & Portable `.exe`
 ```bash
-# Menghasilkan 1 file portable:
-# packages/desktop/release/zeLaravel-Studio-1.0.0-Windows-Portable.exe
-npm run desktop:win
+# 1. Build Windows Installer via Inno Setup 6 (rekomendasi untuk install di PC/laptop lain):
+# Output: packages/desktop/release/zeLaravel-Studio-1.0.0-Setup.exe
+npm run desktop:inno
 
-# Atau sekaligus membuat Windows Installer (NSIS Setup .exe):
-npm run desktop:win:installer
+# 2. Atau build 1 file Portable (tanpa install, langsung klik 2x):
+# Output: packages/desktop/release/zeLaravel-Studio-1.0.0-Windows-Portable.exe
+npm run desktop:win
 ```
 
-File `zeLaravel-Studio-1.0.0-Windows-Portable.exe` sudah mencakup seluruh engine `zeLaravel` beserta 33 built-in `inventory/` dan `schemas/` — tinggal copy & klik dua kali di laptop Windows mana pun (tanpa perlu install Node.js).
+Installer **`zeLaravel-Studio-1.0.0-Setup.exe`** (dibuat dari [installer/zeLaravel-Studio.iss](installer/zeLaravel-Studio.iss)) sudah mencakup seluruh engine `zeLaravel` beserta 33 built-in `inventory/` dan `schemas/`, shortcut Desktop & Start Menu, pilihan install tanpa wajib hak Administrator, serta Windows Uninstaller — tinggal kirim & install di laptop/PC Windows mana pun (tanpa perlu install Node.js; cukup PHP & Composer untuk menjalankan project Laravel).
 
 ---
 
@@ -240,8 +242,9 @@ zeLaravel-Auto/
 │       ├── src/
 │       │   ├── main.ts    # Electron main process & IPC handlers
 │       │   ├── preload.cjs# Secure contextBridge API
-│       │   └── renderer/  # Studio UI (Workspace, Inventory, CRUD, DB, Page, Theme, Doctor)
-│       └── scripts/       # Icon generator (.ico/.png), asset copier, dev launcher
+│       │   └── renderer/  # Studio UI (Visual Canvas, Cables, Workspace, Inventory, CRUD, DB, Page, Theme, Doctor)
+│       └── scripts/       # Icon generator (.ico/.png), asset copier, Inno Setup compiler, dev launcher
+├── installer/             # Inno Setup 6 Windows Installer script (zeLaravel-Studio.iss)
 ├── inventory/             # 33 built-in manifest-driven assets
 ├── schemas/               # JSON Schema v1 definitions
 └── package.json           # NPM workspaces monorepo config

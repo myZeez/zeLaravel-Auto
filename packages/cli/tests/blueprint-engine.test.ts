@@ -240,4 +240,147 @@ describe("BlueprintEngine — Full-Stack Setup, Landing CMS, Admin & PHP Lint", 
     expect(webPhp).toContain("redirect()->route('login')");
     expect(webPhp).not.toContain("view('welcome')");
   });
+
+  it("safely updates an existing project with new Landing sections, tables, and relations without duplicating migrations or wiping APP_KEY", async () => {
+    const inv = new InventoryManager(resolveInventoryRoot());
+    const engine = new BlueprintEngine(inv);
+
+    const baseBlueprint = {
+      projectName: "evolving-app",
+      parentDir: tmpDir,
+      siteTitle: "Evolving App",
+      laravelVersion: "12",
+      theme: "blue",
+      noInstall: true,
+      entryPoint: "landing" as const,
+      database: {
+        driver: "mysql" as const,
+        host: "127.0.0.1",
+        port: "3306",
+        database: "evolving_db",
+        username: "root",
+        password: "",
+        createDatabaseIfMissing: false,
+        runMigrations: false,
+      },
+      auth: {
+        enabled: true,
+        allowRegistration: true,
+        seedAdmin: true,
+        adminName: "Admin",
+        adminEmail: "admin@evolving.test",
+        adminPassword: "password",
+      },
+      landing: {
+        enabled: true,
+        blocks: defaultLandingBlocks("Evolving App"),
+      },
+      admin: {
+        enabled: true,
+        manageUsers: true,
+        manageLandingContent: true,
+        manageArticles: false,
+        widgets: ["kpi-stats" as const, "quick-actions" as const],
+      },
+      cruds: [],
+      tables: [
+        {
+          id: "products",
+          name: "products",
+          system: false,
+          softDeletes: false,
+          columns: [
+            { name: "id", type: "id", nullable: false },
+            { name: "name", type: "string", nullable: false },
+          ],
+        },
+      ],
+      relations: [],
+      wires: [],
+    };
+
+    // 1. Initial creation
+    const created = await engine.build(baseBlueprint);
+    expect(created.mode).toBe("created");
+
+    // Simulate existing Laravel APP_KEY
+    const envPath = path.join(created.projectPath, ".env");
+    fs.appendFileSync(envPath, "\nAPP_KEY=base64:KEEPMEINTACT12345=\n", "utf8");
+
+    // 2. Without updateExisting, rebuilding into same folder rejects safely with ZL006
+    await expect(engine.build(baseBlueprint)).rejects.toMatchObject({ code: "ZL006" });
+
+    // 3. Confirmed incremental update adding a new Landing section + new Table + new FK Relation
+    const updated = await engine.build({
+      ...baseBlueprint,
+      updateExisting: true,
+      landing: {
+        enabled: true,
+        blocks: [
+          ...baseBlueprint.landing.blocks,
+          {
+            id: "gallery-new",
+            type: "gallery",
+            visible: true,
+            title: "New Photo Gallery",
+            subtitle: "",
+            imageUrl: "",
+            overlayOpacity: 0,
+            align: "left",
+            columns: 3,
+            ctaText: "",
+            ctaHref: "#",
+            secondaryCtaText: "",
+            secondaryCtaHref: "#",
+            items: [],
+          },
+        ],
+      },
+      tables: [
+        ...baseBlueprint.tables,
+        {
+          id: "testimonials",
+          name: "testimonials",
+          system: false,
+          softDeletes: false,
+          columns: [
+            { name: "id", type: "id", nullable: false },
+            { name: "author", type: "string", nullable: false },
+            { name: "quote", type: "text", nullable: false },
+          ],
+        },
+      ],
+      relations: [
+        {
+          id: "rel-user-testi",
+          fromTable: "users",
+          toTable: "testimonials",
+          type: "hasMany",
+          foreignKey: "user_id",
+          onDelete: "cascade",
+        },
+      ],
+    });
+
+    expect(updated.mode).toBe("updated");
+    expect(updated.skippedExistingMigrations).toContain("landing_sections");
+    expect(fs.readFileSync(envPath, "utf8")).toContain("APP_KEY=base64:KEEPMEINTACT12345=");
+    expect(fs.existsSync(path.join(updated.projectPath, "app/Models/Testimonial.php"))).toBe(true);
+    expect(
+      updated.generatedFiles.some((f) => f.includes("add_user_id_to_testimonials_table.php"))
+    ).toBe(true);
+
+    // Seeder updated with the newly added section
+    const seeder = fs.readFileSync(
+      path.join(updated.projectPath, "database/seeders/LandingSectionSeeder.php"),
+      "utf8"
+    );
+    expect(seeder).toContain("gallery-new");
+    expect(seeder).toContain("New Photo Gallery");
+
+    // loadBlueprint restores saved state
+    const reloaded = engine.loadBlueprint(updated.projectPath);
+    expect(reloaded?.landing.blocks.length).toBe(4);
+    expect(reloaded?.tables.some((t) => t.name === "testimonials")).toBe(true);
+  });
 });

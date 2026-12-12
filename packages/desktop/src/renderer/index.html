@@ -244,9 +244,10 @@
               <span class="wire-legend"><i class="dot amber"></i> Table / Component Relation (FK)</span>
             </div>
             <div class="wire-toolbar-group">
+              <span class="badge warn hidden" id="st-dirty-badge">Unsaved Changes</span>
               <button type="button" class="btn btn-sm btn-outline" id="btn-st-reset-canvas">Reset Preset</button>
               <button type="button" class="btn btn-sm btn-outline" id="btn-st-clear-wires">Clear Cables</button>
-              <button type="button" class="btn btn-sm btn-primary" data-goto-step="3">Next: Build &amp; Launch &rarr;</button>
+              <button type="button" class="btn btn-sm btn-primary" id="btn-st-confirm-apply">Confirm &amp; Apply Changes</button>
             </div>
           </div>
 
@@ -346,7 +347,7 @@
               <div id="st-summary" class="form-stack"></div>
               <div class="form-actions" style="margin-top: 16px;">
                 <button type="button" class="btn btn-outline" data-goto-step="2">&larr; Back to Visual Canvas</button>
-                <button type="button" class="btn btn-primary" id="btn-st-build">Build Full Project Now</button>
+                <button type="button" class="btn btn-primary" id="btn-st-build">Confirm &amp; Build / Update Project</button>
               </div>
             </div>
 
@@ -765,6 +766,19 @@
     <div class="dialog-actions">
       <button type="button" class="btn btn-outline" data-close-dialog autofocus>Cancel</button>
       <button type="button" class="btn btn-primary" id="btn-confirm-install">Install Now</button>
+    </div>
+  </dialog>
+
+  <!-- Native Modal Dialog: Confirm Create or Update Blueprint -->
+  <dialog id="dialog-confirm-blueprint" aria-labelledby="dialog-confirm-bp-title">
+    <div class="dialog-header">
+      <h1 id="dialog-confirm-bp-title">Confirm Project Changes</h1>
+      <button type="button" class="dialog-close" data-close-dialog aria-label="Close">&times;</button>
+    </div>
+    <div id="confirm-bp-body" class="plan-body"></div>
+    <div class="dialog-actions">
+      <button type="button" class="btn btn-outline" data-close-dialog autofocus>Cancel</button>
+      <button type="button" class="btn btn-primary" id="btn-confirm-bp-proceed">Confirm &amp; Apply</button>
     </div>
   </dialog>
 

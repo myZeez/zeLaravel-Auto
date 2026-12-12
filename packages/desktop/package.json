@@ -10,6 +10,8 @@
     "build": "tsc -p tsconfig.json && node scripts/copy-renderer.mjs && node scripts/generate-icon.mjs",
     "start": "npm run build && node scripts/launch-dev.mjs",
     "dist:win": "npm run build && electron-builder --win portable --x64",
+    "dist:win:dir": "npm run build && electron-builder --win --dir --x64",
+    "dist:win:inno": "npm run dist:win:dir && node scripts/build-inno.mjs",
     "dist:win:installer": "npm run build && electron-builder --win nsis portable --x64",
     "typecheck": "tsc --noEmit"
   },
